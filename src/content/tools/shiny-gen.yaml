@@ -1,0 +1,100 @@
+name: Shiny Gen
+url: https://shinygen.ai
+tagline: Describe a retro or Godot game and the AI builds it, plays it to fix bugs, and exports real ROMs.
+description: "Shiny Gen is an AI game maker for the browser, iPhone, iPad and Android. You describe a game and pick one of
+  six engines: its own Game Boy Color, Game Boy Advance, N64, GameCube and DS engines, which compile original homebrew
+  games (GBC, GBA and N64 ROMs also run on real consoles through a flash cart), or the Godot engine, where the AI writes
+  real GDScript. The AI runs the game, presses the controls and reads the errors to fix its own bugs. Every game gets a
+  share link, can be remixed, and a hosted MCP server lets Claude, ChatGPT or another assistant build in your live game.
+  Made by Shiny AI Technologies."
+best_for: Beginners who want a real retro console game or a Godot game from a prompt, playable on phones and real hardware.
+categories:
+- game-maker
+tags:
+- no-code
+- browser
+- retro
+- godot
+- mcp
+- 2d
+- 3d
+- multiplayer
+status: active
+platforms:
+- web
+engines:
+- godot
+exports:
+- web
+- windows
+- mac
+- linux
+- ios
+- android
+skill_level: beginner
+pricing:
+  model: freemium
+  free_tier: limited
+  starting_price_usd: 9.99
+  notes: "Making, playing, sharing and multiplayer are free, and new accounts get free gems for AI generation, then a few
+    free agent turns a day. Code written by your own assistant over MCP costs no gems. One-time gem packs never expire:
+    $9.99 starter (400), $15 (600), $30 (1,300), $60 (2,800). Optional memberships: Plus $15/mo (750), Pro $40/mo
+    (2,500), Max $120/mo (8,500), 20% off yearly. Any purchase unlocks exporting (ROM, .dol, .nds, web zip, app builds).
+    App store prices can differ by country."
+license:
+  commercial_use: 'yes'
+  open_source: false
+  notes: "Pricing page: you own your games and may sell them; Shiny Gen takes no revenue share."
+sources:
+- https://shinygen.ai/
+- https://shinygen.ai/pricing
+- https://shinygen.ai/docs
+- https://shinygen.ai/docs/mcp
+- https://shinygen.ai/export-rom
+- https://shinygen.ai/compare
+needs_verification:
+- Full terms of service (the page renders client-side); ownership here is from the pricing page
+last_verified: '2026-12-16'
+features:
+  no_code: 'yes'
+  edit_code: 'yes'
+  ai_art: 'yes'
+  ai_audio: 'yes'
+  multiplayer: 'yes'
+  mobile: 'yes'
+  hosting: 'yes'
+  export_project: partial
+feature_notes:
+  no_code: "Describe the game in plain words; the AI builds it, plays it and fixes its own bugs"
+  edit_code: "The code is always open to read and edit by hand, including real GDScript on the Godot engine"
+  ai_art: "Built-in AI tools make sprites, sprite animations, images and 3D models (uses gems)"
+  ai_audio: "Built-in AI makes music and sound effects (uses gems)"
+  multiplayer: "Multiplayer is free and players join by a link"
+  mobile: "iPhone, iPad and Android apps, plus Android and iPhone builds of Godot games"
+  hosting: "Every game gets a link anyone can open in a browser, no account needed to play"
+  export_project: "Exports a playable build (ROM, .dol, .nds, web zip or app), not an editable project; needs any purchase"
+plans:
+- name: Free
+  price_usd: 0
+  period: free
+  includes: Make, play, share and multiplayer; free gems for new accounts
+- name: Starter pack
+  price_usd: 9.99
+  period: one-time
+  includes: 400 gems that never expire, unlocks exports
+- name: Gem pack
+  price_usd: 15
+  period: one-time
+  includes: 600 gems
+- name: Plus
+  price_usd: 15
+  period: month
+  includes: 750 gems a month
+- name: Pro
+  price_usd: 40
+  period: month
+  includes: 2,500 gems a month
+- name: Max
+  price_usd: 120
+  period: month
+  includes: 8,500 gems a month

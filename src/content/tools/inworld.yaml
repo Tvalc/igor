@@ -1,8 +1,9 @@
 name: Inworld
 url: https://inworld.ai
-tagline: AI infrastructure and text to speech; formerly an NPC character studio.
-description: Inworld started as an AI NPC character platform and has moved toward B2B AI infrastructure and text-to-speech
-  models.
+tagline: Voice and inference APIs (TTS, speech to text, LLMs) for games; formerly an NPC character studio.
+description: Inworld started as an AI NPC character platform and has moved toward B2B AI infrastructure. It now offers
+  Voice APIs (text to speech, speech to text and the Realtime API for spoken conversations) and Inference APIs that serve
+  LLMs, including chat completions that can answer with Inworld TTS audio in one request.
 best_for: Studios building voiced, conversational characters.
 categories:
 - npc
@@ -10,6 +11,8 @@ categories:
 tags:
 - npc
 - tts
+- stt
+- llm
 status: active
 platforms:
 - api
@@ -47,8 +50,10 @@ sources:
 - https://docs.inworld.ai/realtime/overview
 - https://docs.inworld.ai/tts/capabilities/generating-audio.md
 - https://docs.inworld.ai/llms.txt
+- https://docs.inworld.ai/stt/overview.md
+- https://docs.inworld.ai/router/guides/llm-plus-tts.md
 needs_verification: []
-last_verified: '2026-10-21'
+last_verified: '2026-12-16'
 features:
   cloning: 'yes'
   voice_design: 'yes'

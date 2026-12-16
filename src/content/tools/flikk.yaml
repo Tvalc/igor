@@ -1,0 +1,61 @@
+name: Flikk
+url: https://getflikk.com
+tagline: Describe a mobile game in the Flikk app and it goes live for every Flikk player, with no code or store listing.
+description: "Flikk is an iPhone and Android app from neowire GmbH (Germany). You type or say a game idea, Flikk builds a
+  playable 2D or 3D game in minutes, and you change it by describing the change, even after it is live. Games are
+  published inside the Flikk app, where other players find, rate and share them, and there is no export. Under Flikk's
+  terms, neowire owns the games it builds; you are credited for the idea and can earn points when others play it.
+  Available in the US, Canada, Mexico, Brazil, Germany, Austria, France, Spain, the UK, Australia and Japan, for ages 16+
+  (18+ in Brazil)."
+best_for: Players who want to turn an idea into a phone game other people can play right away, without owning the result.
+categories:
+- game-maker
+tags:
+- no-code
+- mobile
+- 2d
+- 3d
+status: active
+platforms: []
+engines: []
+exports: []
+skill_level: beginner
+pricing:
+  model: freemium
+  free_tier: 'yes'
+  starting_price_usd: null
+  notes: "Playing is free. Building and changing games uses tokens, which you collect by playing or buy in the app.
+    Flikk Plus adds a monthly allowance of free builds and changes: EUR 9.99/month or EUR 5.49/month billed yearly (per
+    the vendor); store prices vary by country."
+license:
+  commercial_use: 'no'
+  open_source: false
+  notes: "Terms 5.5: games are neowire's work, not yours; spending tokens does not transfer ownership. You can play and
+    share them in the app."
+sources:
+- https://getflikk.com/
+- https://getflikk.com/terms
+needs_verification:
+- Multiplayer games
+last_verified: '2026-12-16'
+features:
+  no_code: 'yes'
+  edit_code: 'no'
+  ai_art: 'yes'
+  ai_audio: 'yes'
+  mobile: 'yes'
+  hosting: 'yes'
+  export_project: 'no'
+feature_notes:
+  no_code: "Type or say the idea; change it by describing the change"
+  edit_code: "You only describe changes; there is no code view"
+  ai_art: "Builds the artwork; a change can ask for new artwork"
+  ai_audio: "A change can ask for new music"
+  mobile: "Made and played in the iPhone and Android apps"
+  hosting: "Games go live for all Flikk players and can be shared by link"
+  export_project: "Games stay inside the Flikk app and belong to neowire"
+plans:
+- name: Free
+  price_usd: 0
+  period: free
+  includes: Play free; build with tokens collected by playing

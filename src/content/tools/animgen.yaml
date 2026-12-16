@@ -1,0 +1,88 @@
+name: AnimGen
+url: https://animgen.com
+tagline: Turn one character image into a game-ready 2D animation, sprite sheet or engine pack.
+description: "AnimGen (from GeekArt Inc.) animates a single character image: you describe an action such as a run or a
+  jump, it generates a short motion clip, and you step through it frame by frame to trim a clean loop or hold a pose.
+  The result exports as transparent PNG frames, a sprite sheet with JSON frame data, alpha video (WebM, ProRes 4444) or an
+  import pack for Unity, Godot 4, Unreal Paper2D, Cocos Creator or Construct 3. A public beta API and a remote MCP server
+  let other tools and AI assistants generate animations."
+best_for: 2D developers who have character art and need run, jump or attack loops as sprite sheets without hand animation.
+categories:
+- animation
+- art-2d
+tags:
+- sprites
+- sprite-sheets
+- animation
+- api
+- mcp
+status: active
+platforms:
+- web
+- api
+engines:
+- unity
+- godot
+- unreal
+exports:
+- png
+- sprite-sheet
+skill_level: beginner
+pricing:
+  model: freemium
+  free_tier: trial
+  starting_price_usd: 6.99
+  notes: "Free: 90 welcome credits after verification, valid 7 days, for generation and preview only (no exports, no
+    commercial use). Monthly: Basic $9.99 (1,100 credits, about 30 clips), Expert $29.99 (3,500), Ultra $99.99
+    (12,500); about 16% off yearly. One-time credit packs, valid 90 days: $6.99 (500), $24.99 (2,000), $54.99 (5,000).
+    A 4-second 480p clip is about 36 credits."
+license:
+  commercial_use: paid-plans
+  open_source: false
+  notes: "Terms section 5: output made with a paid subscription or paid credit pack may be used in commercial game
+    projects. Free-tier output is not licensed for commercial use."
+sources:
+- https://animgen.com/
+- https://animgen.com/pricing
+- https://animgen.com/terms
+- https://animgen.com/developers
+- https://animgen.com/blog/transparent-run-jump-animation-from-png
+needs_verification:
+- Whether a generated motion can be reused on a second character (retargeting)
+- Multi-direction (4- or 8-way) output
+last_verified: '2026-12-16'
+features:
+  text_to_motion: partial
+  sprite_sheets: 'yes'
+  transparent_bg: 'yes'
+  pixel_art: partial
+  consistent_characters: partial
+  api: 'yes'
+feature_notes:
+  text_to_motion: "Describe an action and it animates your character image as a 2D clip; no 3D skeletal motion"
+  sprite_sheets: "Sprite sheet plus JSON frame data, PNG frames, and engine packs (paid)"
+  transparent_bg: "Transparent PNG frames, WebM alpha and ProRes 4444 exports"
+  pixel_art: "Animates uploaded pixel art at a chosen frame size; it does not draw pixel art from scratch"
+  consistent_characters: "Each clip starts from your own character image; review consistency before export"
+  api: "Public beta REST API and a remote MCP server, using the same account credits"
+plans:
+- name: Free
+  price_usd: 0
+  period: free
+  includes: 90 welcome credits for 7 days, preview only
+- name: Credit pack
+  price_usd: 6.99
+  period: one-time
+  includes: 500 credits, exports and commercial use for 90 days
+- name: Basic
+  price_usd: 9.99
+  period: month
+  includes: 1,100 credits (about 30 clips), all exports, commercial license
+- name: Expert
+  price_usd: 29.99
+  period: month
+  includes: 3,500 credits
+- name: Ultra
+  price_usd: 99.99
+  period: month
+  includes: 12,500 credits
