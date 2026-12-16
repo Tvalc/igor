@@ -1,5 +1,10 @@
 # Public log of data and ranking changes, newest first. Shown at /changelog and /changelog.xml.
 # The weekly refresh job appends one entry per meaningful change: what changed, on which tool, and the source.
+- id: 2026-12-16-shiny-gen-animgen-flikk
+  date: 2026-12-16
+  title: Added Shiny Gen, AnimGen and Flikk; Inworld's speech-to-text and LLM APIs
+  body: Shiny Gen (a retro and Godot AI game maker), AnimGen (image-to-sprite-animation) and Flikk (a mobile app that builds games from ideas) were suggested by their makers and scored from their own sites, pricing pages and terms under the same rules as every other tool. Inworld's page now covers its Speech-to-Text and Inference (LLM) APIs, as Inworld suggested, from its docs.
+  tools: [shiny-gen, animgen, flikk, inworld]
 - id: 2026-11-05-flockbay-amplify
   date: 2026-11-05
   title: Added Flockbay and Amplify
