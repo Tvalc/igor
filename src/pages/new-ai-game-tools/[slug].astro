@@ -1,0 +1,95 @@
+---
+// Monthly roundup of new AI game dev tools and updates, from src/data/roundups.yaml.
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Byline from '../../components/site/Byline.astro';
+import { activeTools } from '../../lib/lists';
+import { scoreTool, groupOf } from '../../lib/score';
+import { article } from '../../lib/jsonld';
+import { isoDate, longDate } from '../../lib/format';
+import { SITE } from '../../site';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('roundups')).sort((a, b) => b.data.month.valueOf() - a.data.month.valueOf());
+  return all.map((r, i) => ({ params: { slug: r.id }, props: { r, newer: all[i - 1], older: all[i + 1] } }));
+}
+
+interface Props {
+  r: CollectionEntry<'roundups'>;
+  newer?: CollectionEntry<'roundups'>;
+  older?: CollectionEntry<'roundups'>;
+}
+const { r, newer, older } = Astro.props;
+const d = r.data;
+const base = Astro.site!.toString().replace(/\/$/, '');
+const tools = new Map((await activeTools()).map((t) => [t.id, t]));
+const added = d.added.map((a) => ({ ...a, t: tools.get(a.tool) })).filter((a) => a.t);
+const news = [...d.news].sort((a, b) => a.date.valueOf() - b.date.valueOf());
+const title = `${d.title}`;
+const description = d.summary;
+---
+
+<Base
+  title={title}
+  description={description}
+  crumbs={[{ name: 'New AI game tools', href: '/new-ai-game-tools/' }, { name: d.title, href: `/new-ai-game-tools/${r.id}` }]}
+  jsonLd={[article({ headline: title, description, url: `${base}/new-ai-game-tools/${r.id}`, dateModified: isoDate(d.published) }, base)]}
+>
+  <article class="prose">
+    <h1>{d.title}</h1>
+    <div class="answer"><p>{d.intro}</p></div>
+    <Byline updated={d.published} />
+
+    {
+      added.length > 0 && (
+        <>
+          <h2>New in our rankings</h2>
+          <p>Each was scored from its own site, pricing page and terms under the same rules as every other tool.</p>
+          <ul>
+            {added.map((a) => (
+              <li>
+                <a href={`/tools/${a.tool}`}><strong>{a.t!.data.name}</strong></a> (score {scoreTool(a.t!, groupOf(a.t!)).score}/100): {a.note}
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    }
+
+    <h2>Launches and updates</h2>
+    {
+      news.map((n) => (
+        <>
+          <h3>{n.name}</h3>
+          <p class="meta"><time datetime={isoDate(n.date)}>{longDate(n.date)}</time></p>
+          <p>{n.summary}</p>
+          <p>
+            {n.url !== n.source && <><a href={n.url} rel="noopener">Official page</a> · </>}<a href={n.source} rel="noopener">Source</a>
+            {n.tool && tools.has(n.tool) && <> · <a href={`/tools/${n.tool}`}>Our {tools.get(n.tool)!.data.name} review</a></>}
+          </p>
+        </>
+      ))
+    }
+
+    {
+      d.watch.length > 0 && (
+        <>
+          <h2>What to watch next</h2>
+          <ul>{d.watch.map((w) => <li>{w}</li>)}</ul>
+        </>
+      )
+    }
+
+    <h2>Missing a launch?</h2>
+    <p>
+      Tell us at <a href={`mailto:${SITE.contact}`}>{SITE.contact}</a>. {SITE.name} is run by {SITE.owner}; Makko is
+      listed and scored by the same public rubric as every other tool. See the <a href="/changelog">changelog</a> for
+      every data change, and <a href="/best/">all rankings</a>.
+    </p>
+    <p>
+      {older && <a href={`/new-ai-game-tools/${older.id}`}>← {older.data.title}</a>}
+      {older && newer && ' · '}
+      {newer && <a href={`/new-ai-game-tools/${newer.id}`}>{newer.data.title} →</a>}
+    </p>
+  </article>
+</Base>

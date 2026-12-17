@@ -9,8 +9,8 @@ import { gfm } from '@joplin/turndown-plugin-gfm';
 
 const DIST = 'dist';
 const SITE = (process.env.SITE_URL ?? 'https://makeaigames.com').replace(/\/$/, '');
-const PREFIXES = ['guides/', 'compare/', 'alternatives/'];
-const PAGES = ['methodology', 'disclosure', 'editorial-policy', 'stats', 'about'];
+const PREFIXES = ['guides/', 'compare/', 'alternatives/', 'new-ai-game-tools/'];
+const PAGES = ['methodology', 'disclosure', 'editorial-policy', 'stats', 'about', 'faq'];
 const DISCLOSURE = `Make AI Games is run by the Makko AI team. Makko AI is scored with the same public rubric as every other tool: ${SITE}/disclosure`;
 
 const walk = (dir) =>

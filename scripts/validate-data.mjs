@@ -53,6 +53,12 @@ for (const f of readdirSync(TESTS).filter((f) => f.endsWith('.md'))) {
   for (const id of parse(fm[1]).tools ?? []) if (!tools.has(id)) errors.push(`${f}: unknown tool "${id}"`);
 }
 
+// Roundups may link items to tool pages; those slugs must exist.
+for (const r of parse(readFileSync('src/data/roundups.yaml', 'utf8')) ?? []) {
+  for (const a of r.added ?? []) if (!tools.has(a.tool)) errors.push(`roundup ${r.id}: added tool "${a.tool}" does not exist`);
+  for (const n of r.news ?? []) if (n.tool && !tools.has(n.tool)) errors.push(`roundup ${r.id}: news tool "${n.tool}" does not exist`);
+}
+
 if (errors.length) {
   console.error(`Data validation failed (${errors.length}):\n- ${errors.join('\n- ')}`);
   process.exit(1);

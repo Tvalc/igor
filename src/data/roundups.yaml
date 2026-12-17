@@ -1,0 +1,67 @@
+# Monthly "new AI game tools" roundups, newest first. Shown at /new-ai-game-tools/<id>.
+# Every news item needs a source URL. `tool` links an item to its page here when the tool is listed.
+- id: december-2026
+  month: 2026-12-01
+  published: 2026-12-17
+  title: New AI Game Dev Tools, December 2026
+  summary: Google's Pillowfort, Unity Spark's closed beta, Roblox Build in the US, Hunyuan3D 3.6, and three new tools added to our rankings.
+  intro: >-
+    December was the month the big platforms moved into prompt-to-game. Google, Unity and Roblox all opened AI game
+    makers to more people within a week of each other. Here is what launched, what we added to the rankings, and
+    what to watch next.
+  added:
+    - tool: shiny-gen
+      note: Describe a retro or Godot game and it builds the game, plays it to find bugs and exports real ROMs.
+    - tool: animgen
+      note: Turns one character image into a 2D animation, sprite sheet or engine pack.
+    - tool: flikk
+      note: A mobile app where you describe a game and it goes live for every Flikk player, with no store listing.
+    - tool: inworld
+      note: Now covered for its speech-to-text and LLM inference APIs as well as text to speech.
+  news:
+    - name: Google Pillowfort
+      date: 2026-12-03
+      url: https://labs.google/pillowfort
+      source: https://www.unite.ai/google-announces-pillowfort-for-ai-assisted-game-creation/
+      summary: >-
+        An experimental Google Labs tool for building 2D and 3D web games with Gemini. You can sketch and pin comments
+        on a paused game, switch between playing and editing, share a hosted link and export the project as a ZIP.
+        Rolling out to adults in the US, India, Japan, Mexico, Nigeria, Pakistan and the Philippines, with a waitlist
+        elsewhere.
+    - name: Unity Spark (closed beta)
+      date: 2026-12-02
+      url: https://unity.com/spark
+      source: https://mobilegamer.biz/unity-spark-the-firms-ai-game-making-tool-is-now-in-closed-beta/
+      summary: >-
+        Unity's prompt-based, in-browser game maker, connected to the Unity Asset Store for characters, environments
+        and sounds. Invite-only for now; US users get in through Google Playground, others can request access with a
+        Unity ID. Pricing isn't public yet.
+    - name: Roblox Build launches in the US
+      date: 2026-12-08
+      url: https://create.roblox.com
+      tool: roblox-assistant
+      source: https://techcrunch.com/2026/12/08/roblox-brings-its-ai-game-creation-tool-build-to-the-us/
+      summary: >-
+        Roblox's mobile tool that turns a text prompt into a basic game you can tweak and share. Roblox says 1.3
+        million players have already made over 300,000 games with it in earlier test countries. A global release is
+        planned for next year.
+    - name: Hunyuan3D 3.6
+      date: 2026-11-27
+      url: https://3d.hunyuan.tencent.com
+      tool: hunyuan3d
+      source: https://www.meshy.ai/blog/tencent-hy3d-3-6-release
+      summary: >-
+        Tencent's 3D model now goes up to 2 million faces and 8K textures with optional PBR maps, from text, one image
+        or 4 to 8 views. Unlike earlier versions, the 3.6 weights have not been released; it's offered through Tencent
+        Cloud, with five free generations a day.
+    - name: gamedev-toolkit (open source)
+      date: 2026-12-07
+      url: https://dev.ua/en/news/gamedev-toolkit-1796627478
+      source: https://dev.ua/en/news/gamedev-toolkit-1796627478
+      summary: >-
+        A free set of agent instructions and Python scripts that catch the mistakes AI coding agents tend to make in
+        Godot, Unity and Unreal projects, such as Godot 3 syntax, missing Unity .meta files and Unreal pointers without
+        UPROPERTY. It can annotate pull requests in CI.
+  watch:
+    - Unity 7, which Unity calls a platform for working alongside coding agents, has a preview planned for December 2026 and a full release targeted for early 2027.
+    - Google Playground and Unity Spark are both waitlisted. We'll score them once anyone can sign up and the pricing is public.

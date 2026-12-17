@@ -1,0 +1,133 @@
+---
+// One page of short, direct answers to the questions people ask search engines and AI assistants
+// about making games with AI. Every answer that names tools is computed from the live rankings.
+import Base from '../layouts/Base.astro';
+import Byline from '../components/site/Byline.astro';
+import { article, faqPage } from '../lib/jsonld';
+import { publishedLists } from '../lib/lists';
+import { siteStats } from '../lib/stats';
+import { SITE } from '../site';
+
+const s = await siteStats();
+const lists = new Map((await publishedLists()).map((l) => [l.def.slug, l]));
+const base = Astro.site!.toString().replace(/\/$/, '');
+
+const and = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+/** "A, B and C" for the top n of a published list, or undefined if the list isn't published. */
+const top = (slug: string, n = 3) => {
+  const l = lists.get(slug);
+  return l ? and(l.ranked.slice(0, n).map((x) => x.tool.data.name)) : undefined;
+};
+const usd = (n: number | null) => (n === null ? 'not yet known' : `$${Number.isInteger(n) ? n : n.toFixed(2)} a month`);
+
+interface Item {
+  q: string;
+  a: string;
+  href: string;
+  link: string;
+}
+type Maybe = Item | false;
+const q = (slug: string, question: string, answer: (names: string) => string, link?: string): Maybe => {
+  const names = top(slug);
+  return !!names && { q: question, a: answer(names), href: `/best/${slug}`, link: link ?? lists.get(slug)!.def.title };
+};
+
+const sections: { title: string; items: Maybe[] }[] = [
+  {
+    title: 'Making a game with AI',
+    items: [
+      q('ai-game-makers', 'Can AI make a whole game?', (n) => `Yes, for small games. AI game makers such as ${n} can build a playable game from a description, which you then refine. Bigger games still need a person to design, test and polish, usually with AI helping inside an engine.`),
+      q('ai-game-makers', 'What is the best AI game maker?', (n) => `On our facts-based score, the top AI game makers are ${n}. The right pick depends on whether you want no code, 3D, mobile or Steam builds.`),
+      q('free-ai-game-makers', 'What is the best free AI game maker?', (n) => `${n} rank highest among AI game makers with a genuinely free tier or open-source license.`),
+      q('no-code-ai-game-makers', 'Can I make a game with AI without coding?', (n) => `Yes. ${n} are the top-ranked game makers that need no code at all.`),
+      q('ai-game-dev-tools-for-beginners', 'What AI tools should a beginner start with?', (n) => `The highest-rated beginner-friendly tools are ${n}. Start with a prompt-to-game maker, then add art or audio tools as you need them.`),
+      q('ai-3d-game-makers', 'Can AI make a 3D game?', (n) => `Yes. ${n} are the top-ranked AI game makers that build 3D games, not just 2D ones.`),
+      q('ai-mobile-game-makers', 'Can I make a mobile game with AI?', (n) => `Yes. ${n} make games that run on phones, either in the mobile browser or as iOS and Android builds.`),
+      q('ai-steam-game-makers', 'Can I publish an AI-made game on Steam?', (n) => `Yes. Steam accepts games made with AI if you disclose the AI content in Steamworks' Content Survey. ${n} export desktop builds you can ship there.`, 'Best AI Tools to Make a Steam Game'),
+    ],
+  },
+  {
+    title: 'Game art, 3D and animation',
+    items: [
+      q('ai-sprite-generators', 'What is the best AI sprite generator?', (n) => `${n} rank highest for game sprites and pixel art.`),
+      q('ai-sprite-sheet-generators', 'Can AI make animated sprite sheets?', (n) => `Yes. ${n} output animated sprite sheets, such as walk cycles and attacks, that you can import into a game engine.`),
+      q('ai-tileset-generators', 'Can AI make tilesets for a 2D game?', (n) => `Yes. ${n} rank highest for generating tiles and tilesets.`),
+      q('ai-3d-model-generators', 'What is the best AI 3D model generator for games?', (n) => `${n} rank highest, judged on game-ready exports, rigging and licensing.`),
+      q('ai-image-to-3d-generators', 'Can AI turn a drawing into a 3D model?', (n) => `Yes. ${n} rank highest for image-to-3D with game-ready output.`),
+      q('ai-auto-rigging-tools', 'Can AI rig a 3D character automatically?', (n) => `Yes. ${n} can add a skeleton to a model so it's ready to animate.`),
+      q('ai-motion-capture-from-video', 'Can I do motion capture without a suit?', (n) => `Yes. ${n} turn ordinary phone or webcam video into animation data.`),
+    ],
+  },
+  {
+    title: 'Coding and game engines',
+    items: [
+      q('ai-coding-tools-for-game-dev', 'What is the best AI coding tool for game development?', (n) => `${n} rank highest among coding agents, editor assistants and MCP servers for game code.`),
+      q('ai-for-unity', 'What is the best AI tool for Unity?', (n) => `${n} rank highest among AI tools that work inside or alongside the Unity Editor.`),
+      q('ai-for-godot', 'What is the best AI tool for Godot?', (n) => `${n} rank highest among AI assistants, agents and MCP servers for Godot.`),
+      q('ai-for-unreal', 'What is the best AI tool for Unreal Engine?', (n) => `${n} rank highest among AI tools for Unreal Engine.`),
+      q('mcp-servers-for-game-dev', 'What is an MCP server for game development?', (n) => `An MCP (Model Context Protocol) server lets an AI agent such as Claude or Cursor control a game engine or Blender directly: open scenes, edit objects and run the game. ${n} rank highest. We track ${s.mcp} tools with MCP support.`),
+      q('ai-agents-that-playtest-games', 'Can an AI agent playtest my game?', (n) => `Partly. ${n} can launch the game, read errors and check their own changes. They catch crashes and broken logic, but not whether the game is fun.`),
+    ],
+  },
+  {
+    title: 'Voice, music and NPCs',
+    items: [
+      q('ai-voice-generators-for-games', 'What is the best AI voice generator for games?', (n) => `${n} rank highest for character voices and dialogue.`),
+      q('ai-music-generators-for-games', 'What is the best AI music generator for games?', (n) => `${n} rank highest, judged partly on commercial rights.`),
+      q('ai-sound-effect-generators', 'Can AI make sound effects for games?', (n) => `Yes. ${n} rank highest for text-to-sound-effect generation.`),
+      q('ai-npc-tools', 'Can AI power NPC dialogue in a game?', (n) => `Yes. ${n} rank highest among runtimes for conversational, voiced game characters.`),
+    ],
+  },
+  {
+    title: 'Cost, rights and this site',
+    items: [
+      { q: 'How many AI game development tools are there?', a: `We track ${s.total} active AI game development tools across ${s.categories.length} categories.`, href: '/stats', link: 'AI game dev tools by the numbers' },
+      { q: 'How much do AI game dev tools cost?', a: `The median entry-level paid plan is ${usd(s.medianPaid)}. ${s.freeTier}% of tools have a genuine free tier, and ${s.anyFree}% offer some way to start free.`, href: '/guides/ai-game-dev-tool-pricing', link: 'AI game dev tool pricing' },
+      { q: 'Can I sell a game made with AI tools?', a: `Usually, if your plan allows it. ${s.commercialAll}% of the tools we track allow commercial use on every plan, and ${s.commercialPaidOnly}% only on paid plans.`, href: '/best/ai-game-assets-for-commercial-use', link: 'AI game asset generators you can use commercially' },
+      { q: 'Can I copyright AI-generated game art?', a: 'In the US, not if it was generated from prompts alone. Your own edits, and how you select and arrange assets into a game, can still be protected. This is not legal advice.', href: '/guides/who-owns-ai-game-assets', link: 'Who owns AI-generated game assets' },
+      { q: 'Who runs this site, and is it biased?', a: `${SITE.name} is run by ${SITE.owner}. Makko is one of the tools listed, and it is scored by the same public rubric as every other tool. Affiliate links and sponsorships never change a score.`, href: '/disclosure', link: 'Ownership and disclosure' },
+    ],
+  },
+];
+
+const clean = sections.map((sec) => ({ ...sec, items: sec.items.filter((i): i is Item => !!i) }));
+const all = clean.flatMap((sec) => sec.items);
+const title = `AI Game Development FAQ (${SITE.year}): ${all.length} Questions Answered`;
+const description = `Short, sourced answers to the most common questions about making games with AI: game makers, sprites, 3D, coding, voice, cost and commercial rights. Answers update from our rankings of ${s.total} tools.`;
+---
+
+<Base
+  title={title}
+  description={description}
+  crumbs={[{ name: 'FAQ', href: '/faq' }]}
+  jsonLd={[faqPage(all.map((i) => ({ q: i.q, a: i.a }))), article({ headline: title, description, url: `${base}/faq`, dateModified: s.updatedIso }, base)]}
+>
+  <article class="prose">
+    <h1>AI game development FAQ</h1>
+    <div class="answer">
+      <p>
+        Short answers to the questions people ask most about making games with AI. Every answer that names tools comes
+        from our live rankings of {s.total} tools, so it changes when the data does. Each answer links to the full ranking
+        or guide.
+      </p>
+    </div>
+    <p class="notice">Disclosure: this site is run by {SITE.owner}. Makko appears in some answers, ranked by the same public score as every other tool.</p>
+    <Byline updated={s.updated} />
+
+    {
+      clean.map((sec) => (
+        <>
+          <h2>{sec.title}</h2>
+          {sec.items.map((i) => (
+            <>
+              <h3>{i.q}</h3>
+              <p>
+                {i.a} <a href={i.href}>{i.link}</a>
+              </p>
+            </>
+          ))}
+        </>
+      ))
+    }
+  </article>
+</Base>
