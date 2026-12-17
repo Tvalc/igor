@@ -1,5 +1,10 @@
 # Public log of data and ranking changes, newest first. Shown at /changelog and /changelog.xml.
 # The weekly refresh job appends one entry per meaningful change: what changed, on which tool, and the source.
+- id: 2026-12-17-animgen-update
+  date: 2026-12-17
+  title: AnimGen pricing headline and motion-reference features
+  body: AnimGen's headline price now reads from $9.99/month, the cheapest subscription; the one-time $6.99 credit pack is still listed under plans. From AnimGen's docs, a generated clip or uploaded video can drive another character's animation (no skeletal retargeting), and it does not make 4- or 8-direction views from one image.
+  tools: [animgen]
 - id: 2026-12-16-shiny-gen-animgen-flikk
   date: 2026-12-16
   title: Added Shiny Gen, AnimGen and Flikk; Inworld's speech-to-text and LLM APIs
