@@ -31,8 +31,8 @@ skill_level: beginner
 pricing:
   model: freemium
   free_tier: trial
-  starting_price_usd: 6.99
-  notes: "Free: 90 welcome credits after verification, valid 7 days, for generation and preview only (no exports, no
+  starting_price_usd: 9.99
+  notes: "Cheapest entry is a one-time $6.99 pack of 500 credits; subscriptions start at $9.99/month. Free: 90 welcome credits after verification, valid 7 days, for generation and preview only (no exports, no
     commercial use). Monthly: Basic $9.99 (1,100 credits, about 30 clips), Expert $29.99 (3,500), Ultra $99.99
     (12,500); about 16% off yearly. One-time credit packs, valid 90 days: $6.99 (500), $24.99 (2,000), $54.99 (5,000).
     A 4-second 480p clip is about 36 credits."
@@ -47,10 +47,9 @@ sources:
 - https://animgen.com/terms
 - https://animgen.com/developers
 - https://animgen.com/blog/transparent-run-jump-animation-from-png
-needs_verification:
-- Whether a generated motion can be reused on a second character (retargeting)
-- Multi-direction (4- or 8-way) output
-last_verified: '2026-12-16'
+- https://animgen.com/docs/en/studio/reference-video
+- https://animgen.com/blog/animate-character-with-reference-video
+last_verified: '2026-12-17'
 features:
   text_to_motion: partial
   sprite_sheets: 'yes'
@@ -58,12 +57,18 @@ features:
   pixel_art: partial
   consistent_characters: partial
   api: 'yes'
+  video_mocap: partial
+  retarget: partial
+  multi_direction: 'no'
 feature_notes:
   text_to_motion: "Describe an action and it animates your character image as a 2D clip; no 3D skeletal motion"
   sprite_sheets: "Sprite sheet plus JSON frame data, PNG frames, and engine packs (paid)"
   transparent_bg: "Transparent PNG frames, WebM alpha and ProRes 4444 exports"
   pixel_art: "Animates uploaded pixel art at a chosen frame size; it does not draw pixel art from scratch"
   consistent_characters: "Each clip starts from your own character image; review consistency before export"
+  video_mocap: "Upload a video as a motion reference and supported models animate your character to follow it; output is a 2D clip, not mocap data"
+  retarget: "Reuse one generated clip as the motion reference for a second character; no skeletal retargeting, so poses and timing can vary"
+  multi_direction: "No 4- or 8-direction views from one image; each angle needs its own source image"
   api: "Public beta REST API and a remote MCP server, using the same account credits"
 plans:
 - name: Free
