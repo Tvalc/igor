@@ -173,4 +173,20 @@ const games = defineCollection({
   }),
 });
 
-export const collections = { tools, tests, changelog, roundups, games };
+// Weekly editorial articles (/articles/<slug>), one Markdown file each. See docs/editorial-calendar.md.
+const articles = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/articles' }),
+  schema: z.object({
+    title: z.string().max(110),
+    description: z.string().max(170), // meta description and the article's summary line
+    kind: z.enum(['analysis', 'data', 'how-to', 'news', 'opinion', 'interview']),
+    published: z.coerce.date(),
+    updated: z.coerce.date().optional(),
+    answer: z.string(), // the direct answer box at the top, 2 to 4 sentences
+    tools: z.array(z.string()).default([]), // tool slugs the article covers; Makko is disclosed when listed
+    faqs: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
+    draft: z.boolean().default(false), // drafts build nowhere
+  }),
+});
+
+export const collections = { tools, tests, changelog, roundups, articles, games };

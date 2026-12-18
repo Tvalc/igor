@@ -1,0 +1,74 @@
+---
+// One weekly article, rendered from src/content/articles/<slug>.md.
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Byline from '../../components/site/Byline.astro';
+import { Faq } from '../../components/site/Faq';
+import { activeTools } from '../../lib/lists';
+import { article, faqPage } from '../../lib/jsonld';
+import { isoDate, longDate } from '../../lib/format';
+import { KIND_LABELS } from '../../lib/articles';
+import { SITE } from '../../site';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('articles', (a) => !a.data.draft)).sort((a, b) => b.data.published.valueOf() - a.data.published.valueOf());
+  return all.map((a, i) => ({ params: { slug: a.id }, props: { a, newer: all[i - 1], older: all[i + 1] } }));
+}
+
+interface Props {
+  a: CollectionEntry<'articles'>;
+  newer?: CollectionEntry<'articles'>;
+  older?: CollectionEntry<'articles'>;
+}
+const { a, newer, older } = Astro.props;
+const d = a.data;
+const { Content } = await render(a);
+const base = Astro.site!.toString().replace(/\/$/, '');
+const url = `${base}/articles/${a.id}`;
+const tools = new Map((await activeTools()).map((t) => [t.id, t]));
+const covered = d.tools.map((id) => tools.get(id)).filter((t) => t !== undefined);
+const mentionsMakko = covered.some((t) => t.data.makko_owned);
+const updated = d.updated ?? d.published;
+const jsonLd: object[] = [article({ headline: d.title, description: d.description, url, datePublished: isoDate(d.published), dateModified: isoDate(updated) }, base)];
+if (d.faqs.length) jsonLd.push(faqPage(d.faqs));
+---
+
+<Base title={d.title} description={d.description} crumbs={[{ name: 'Articles', href: '/articles/' }, { name: d.title, href: `/articles/${a.id}` }]} jsonLd={jsonLd}>
+  <article class="prose">
+    <p class="meta">{KIND_LABELS[d.kind]}</p>
+    <h1>{d.title}</h1>
+    <div class="answer"><p>{d.answer}</p></div>
+    <Byline updated={updated} note={d.updated ? `First published ${longDate(d.published)}` : undefined} />
+
+    <Content />
+
+    {
+      covered.length > 0 && (
+        <>
+          <h2>Tools in this article</h2>
+          <ul>
+            {covered.map((t) => (
+              <li><a href={`/tools/${t.id}`}>{t.data.name}</a>: {t.data.tagline}</li>
+            ))}
+          </ul>
+        </>
+      )
+    }
+
+    <h2>About this article</h2>
+    <p>
+      {SITE.name} is run by {SITE.owner}.{mentionsMakko && ' Makko is mentioned in this article.'} Makko is ranked and
+      scored by the same <a href="/methodology">public rubric</a> as every other tool, and nothing in an article changes a
+      score. Facts are linked to their sources; see the <a href="/editorial-policy">editorial policy</a>. Spotted a
+      mistake? Email <a href={`mailto:${SITE.contact}`}>{SITE.contact}</a>.
+    </p>
+    <p>
+      {older && <a href={`/articles/${older.id}`}>← {older.data.title}</a>}
+      {older && newer && ' · '}
+      {newer && <a href={`/articles/${newer.id}`}>{newer.data.title} →</a>}
+      {!older && !newer && <a href="/articles/">All articles</a>}
+    </p>
+  </article>
+
+  {d.faqs.length > 0 && <Faq faqs={d.faqs} />}
+</Base>

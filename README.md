@@ -23,6 +23,8 @@ Brand name, logo and owner disclosure all come from `src/site.ts`.
   - `/alternatives/*`: alternatives for each tool.
   - `/guides/*`: pillar guides (make a game, 2D games, game art) plus Steam publishing, asset ownership and pricing.
   - `/stats` and `/data`: market numbers and the open CSV/JSON dataset, computed from the tool data.
+  - `/articles/*` and `/articles.xml`: weekly editorial, one Markdown file each in `src/content/articles/`.
+    The plan is `docs/editorial-calendar.md`; the weekly task follows `automation/editorial-prompt.md`.
   - `/changelog` and `/changelog.xml`: public log of data changes, from `src/data/changelog.yaml`.
   - `/badges/*.svg`: live ranking badges vendors can embed; `/editorial-policy` covers sources and corrections.
   - `/games/*`: a hand-picked arcade of games made with AI, one YAML file per approved game in `src/content/games/`.

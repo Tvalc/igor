@@ -37,11 +37,12 @@ export const NAV = [
   { href: '/compare/', label: 'Compare' },
   { href: '/games/', label: 'Games' },
   { href: '/guides/how-to-make-a-game-with-ai', label: 'Guides' },
+  { href: '/articles/', label: 'Articles' },
   { href: '/methodology', label: 'How we rank' },
 ];
 
 // Directory-style pages, served as /x/index.html. Their canonical URLs end with a slash.
-export const SECTION_INDEXES = ['/', '/best/', '/tools/', '/compare/', '/tests/', '/new-ai-game-tools/', '/games/'];
+export const SECTION_INDEXES = ['/', '/best/', '/tools/', '/compare/', '/tests/', '/new-ai-game-tools/', '/articles/', '/games/'];
 
 // Guide pages under /guides/, for the sitemap.
 export const GUIDES = [
