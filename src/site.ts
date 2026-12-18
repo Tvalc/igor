@@ -40,7 +40,7 @@ export const NAV = [
 ];
 
 // Directory-style pages, served as /x/index.html. Their canonical URLs end with a slash.
-export const SECTION_INDEXES = ['/', '/best/', '/tools/', '/compare/', '/tests/'];
+export const SECTION_INDEXES = ['/', '/best/', '/tools/', '/compare/', '/tests/', '/new-ai-game-tools/'];
 
 // Guide pages under /guides/, for the sitemap.
 export const GUIDES = [

@@ -11,10 +11,13 @@ export const GET: APIRoute = async ({ site }) => {
   const urls: { loc: string; lastmod: string }[] = [];
   const add = (path: string, lastmod = newest) => urls.push({ loc: base + path, lastmod });
 
-  for (const p of ['/', '/best/', '/tools/', '/compare/', '/methodology', '/disclosure', '/about', '/editorial-policy', '/stats', '/data', '/badges']) add(p);
+  for (const p of ['/', '/best/', '/tools/', '/compare/', '/methodology', '/disclosure', '/about', '/editorial-policy', '/stats', '/data', '/badges', '/faq']) add(p);
   for (const g of GUIDES) add(`/guides/${g}`);
   const log = (await getCollection('changelog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
   if (log.length) add('/changelog', isoDate(log[0].data.date));
+  const roundups = (await getCollection('roundups')).sort((a, b) => b.data.published.valueOf() - a.data.published.valueOf());
+  if (roundups.length) add('/new-ai-game-tools/', isoDate(roundups[0].data.published));
+  for (const r of roundups) add(`/new-ai-game-tools/${r.id}`, isoDate(r.data.published));
   for (const { def } of await publishedLists()) add(`/best/${def.slug}`);
   const withAlts = await toolsWithAlternatives();
   for (const t of tools) {

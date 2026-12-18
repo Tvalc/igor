@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { getCollection } from 'astro:content';
 import { activeTools, publishedLists } from '../lib/lists';
 import { SITE } from '../site';
 
@@ -6,6 +7,7 @@ import { SITE } from '../site';
 export const GET: APIRoute = async ({ site }) => {
   const base = site!.toString().replace(/\/$/, '');
   const lists = await publishedLists();
+  const roundups = (await getCollection('roundups')).sort((a, b) => b.data.month.valueOf() - a.data.month.valueOf());
   const tools = (await activeTools()).filter((t) => t.data.status !== 'discontinued');
   const body = [
     `# ${SITE.name}`,
@@ -22,6 +24,11 @@ export const GET: APIRoute = async ({ site }) => {
     `- [How to publish an AI-made game on Steam](${base}/guides/publish-ai-game-on-steam.md): Valve's AI disclosure rules, Steam-ready tools, fees`,
     `- [Who owns AI-generated game assets](${base}/guides/who-owns-ai-game-assets.md): US copyright rulings and which tools limit commercial use`,
     `- [AI game dev tool pricing](${base}/guides/ai-game-dev-tool-pricing.md): median and cheapest paid plans by category`,
+    `- [AI game development FAQ](${base}/faq.md): short answers to common questions, computed from the rankings`,
+    '',
+    '## New tools, monthly',
+    '',
+    ...roundups.map((r) => `- [${r.data.title}](${base}/new-ai-game-tools/${r.id}.md): ${r.data.summary}`),
     '',
     '## Data',
     '',

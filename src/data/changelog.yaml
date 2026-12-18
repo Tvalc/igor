@@ -1,5 +1,9 @@
 # Public log of data and ranking changes, newest first. Shown at /changelog and /changelog.xml.
 # The weekly refresh job appends one entry per meaningful change: what changed, on which tool, and the source.
+- id: 2026-12-17-new-lists-faq-roundup
+  date: 2026-12-17
+  title: Twelve new rankings, an FAQ and a monthly roundup
+  body: Added rankings for sprite sheet, tileset and consistent-character generators, image-to-3D, auto-rigging, motion capture from video, beginner tools, assets you can use commercially, coding agents that playtest your game, cheap tools, music loops and coding tools with local models. Ranking pages now answer more questions from the data. New pages, the AI game development FAQ and the monthly New AI Game Dev Tools roundup, start with December 2026.
 - id: 2026-12-17-animgen-update
   date: 2026-12-17
   title: AnimGen pricing headline and motion-reference features

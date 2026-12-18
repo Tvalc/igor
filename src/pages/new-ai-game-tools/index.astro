@@ -1,0 +1,30 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { longDate } from '../../lib/format';
+
+const all = (await getCollection('roundups')).sort((a, b) => b.data.month.valueOf() - a.data.month.valueOf());
+---
+
+<Base
+  title="New AI Game Dev Tools: Monthly Roundup"
+  description="Every month: new AI game makers, sprite, 3D, coding and audio tools, the updates that matter, and the tools we added to our rankings."
+  crumbs={[{ name: 'New AI game tools', href: '/new-ai-game-tools/' }]}
+>
+  <article class="prose">
+    <h1>New AI game dev tools, every month</h1>
+    <div class="answer">
+      <p>
+        A short monthly roundup of new AI tools for making games: launches, big updates and the tools we added to our
+        rankings. Every item links to its source.
+      </p>
+    </div>
+    <ul>
+      {all.map((r) => (
+        <li>
+          <a href={`/new-ai-game-tools/${r.id}`}><strong>{r.data.title}</strong></a> ({longDate(r.data.published)}): {r.data.summary}
+        </li>
+      ))}
+    </ul>
+  </article>
+</Base>

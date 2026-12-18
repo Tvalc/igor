@@ -1,7 +1,7 @@
 // Plain-markdown renderings of pages, served at <page>.md and bundled into /llms-full.txt.
 // Answer engines and agents parse these far more reliably than HTML.
 import { EDITOR, SITE } from '../site';
-import type { ListDef } from './lists';
+import { listFaqs, type ListDef } from './lists';
 import { FACTOR_LABELS, type Factor, type Scored } from './score';
 import { featuresFor } from './features';
 import {
@@ -82,6 +82,9 @@ export function listMarkdown(def: ListDef, ranked: Scored[], base: string): stri
     '',
     `Scores are computed from verified facts with a public rubric (${base}/methodology). Hands-on test scores are added as tests are published.`,
     '',
+    '## Frequently asked questions',
+    '',
+    ...listFaqs(def, ranked).flatMap((f) => [`### ${f.q}`, '', f.a, '']),
     `Disclosure: ${disclosure(base)}`,
     '',
     `Canonical: ${base}/best/${def.slug}`,

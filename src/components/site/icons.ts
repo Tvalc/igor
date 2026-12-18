@@ -19,4 +19,8 @@ export const LIST_ICON: Record<string, LucideIcon> = {
   'ai-platformer-makers': Footprints, 'ai-rpg-makers': Swords, 'ai-visual-novel-makers': BookOpen,
   'ai-puzzle-game-makers': Puzzle, 'ai-shooter-game-makers': Crosshair, 'ai-horror-game-makers': Ghost,
   'free-ai-game-makers': Gift, 'ai-3d-game-makers': Box, 'ai-steam-game-makers': Gamepad2, 'ai-for-blender': Box,
+  'ai-sprite-sheet-generators': Sparkles, 'ai-tileset-generators': Grid3x3, 'ai-consistent-character-generators': Image,
+  'ai-image-to-3d-generators': Box, 'ai-auto-rigging-tools': Clapperboard, 'ai-motion-capture-from-video': Clapperboard,
+  'ai-game-dev-tools-for-beginners': Wand2, 'ai-game-assets-for-commercial-use': Image, 'ai-agents-that-playtest-games': Code2,
+  'cheap-ai-game-dev-tools': Gift, 'ai-music-loops-for-games': Music, 'ai-coding-tools-with-local-models': Cpu,
 };

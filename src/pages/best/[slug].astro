@@ -10,7 +10,7 @@ import { buttonVariants } from '../../components/ui/button';
 import { computePicks } from '../../lib/picks';
 import { ArrowRight, BadgeCheck, CalendarDays, ListOrdered, Trophy } from 'lucide-react';
 import { featuresFor } from '../../lib/features';
-import { publishedLists, toolsWithAlternatives, type ListDef } from '../../lib/lists';
+import { listFaqs, publishedLists, toolsWithAlternatives, type ListDef } from '../../lib/lists';
 import { FACTOR_LABELS, strengths, type Scored } from '../../lib/score';
 import { article, itemList, faqPage } from '../../lib/jsonld';
 import { isoDate, longDate, newestVerified } from '../../lib/format';
@@ -29,8 +29,6 @@ const base = Astro.site!.toString().replace(/\/$/, '');
 const [first, second, third] = ranked;
 const why = strengths(first).map((f) => FACTOR_LABELS[f].label.toLowerCase());
 const freeOnes = ranked.filter((s) => s.tool.data.pricing.free_tier === 'yes');
-const commercialOnes = ranked.filter((s) => s.tool.data.license.commercial_use === 'yes');
-const beginnerOnes = ranked.filter((s) => s.tool.data.skill_level === 'beginner');
 const hasMakko = ranked.some((s) => s.tool.data.makko_owned);
 const withAlts = await toolsWithAlternatives();
 const matrixTools = ranked.slice(0, 6).map((s) => s.tool);
@@ -38,31 +36,7 @@ const matrixDefs = def.features ? featuresFor([def.features].flat()) : [];
 const pickLabel = new Map(computePicks(ranked).map((p) => [p.s.tool.id, p.label]));
 const names = (xs: Scored[], n = 3) => xs.slice(0, n).map((s) => s.tool.data.name).join(', ');
 
-const faqs = [
-  {
-    q: def.question,
-    a: `On our facts-based score, ${first.tool.data.name} ranks first (${first.score}/100), followed by ${second.tool.data.name}${third ? ` and ${third.tool.data.name}` : ''}. ${first.tool.data.name} is best for: ${first.tool.data.best_for}`,
-  },
-  freeOnes.length > 0 && {
-    q: `Which of these tools are free?`,
-    a: `${freeOnes.length} of the ${ranked.length} tools on this list have a free tier, including ${names(freeOnes)}. Free tiers often limit exports or commercial use, so check the license row on each tool page.`,
-  },
-  {
-    q: `Can I sell games made with these tools?`,
-    a:
-      commercialOnes.length > 0
-        ? `We've verified that ${names(commercialOnes)} allow commercial use outright. Others allow it only on paid plans or don't say. Each tool page shows the details.`
-        : `None of these tools clearly allows commercial use on every plan. Several allow it on paid plans, so check each tool page before shipping.`,
-  },
-  beginnerOnes.length > 0 && {
-    q: `Which tools work for complete beginners?`,
-    a: `${names(beginnerOnes)} need no coding or technical setup.`,
-  },
-  {
-    q: 'How are these tools ranked?',
-    a: `Every tool is scored the same way, on accessibility, output and integrations, commercial rights, value and maturity. Hands-on test results are added as tests are published. Affiliate links and sponsorships never change a score.`,
-  },
-].filter(Boolean) as { q: string; a: string }[];
+const faqs = listFaqs(def, ranked);
 
 const title = `${def.title} (${SITE.year}): ${ranked.length} Ranked`;
 const description = `${ranked.length} tools ranked on facts. ${first.tool.data.name} leads at ${first.score}/100, then ${names(ranked.slice(1), 2)}.${freeOnes.length ? ` ${freeOnes.length} have a free plan.` : ''} Compare pricing, commercial rights and exports.`;

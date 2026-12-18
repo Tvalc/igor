@@ -120,4 +120,29 @@ const changelog = defineCollection({
   }),
 });
 
-export const collections = { tools, tests, changelog };
+const roundups = defineCollection({
+  loader: file('./src/data/roundups.yaml'),
+  schema: z.object({
+    month: z.coerce.date(),
+    published: z.coerce.date(),
+    title: z.string(),
+    summary: z.string(),
+    intro: z.string(),
+    added: z.array(z.object({ tool: z.string(), note: z.string() })).default([]),
+    news: z
+      .array(
+        z.object({
+          name: z.string(),
+          date: z.coerce.date(),
+          url: z.string().url(),
+          source: z.string().url(),
+          tool: z.string().optional(), // slug, when the tool is listed here
+          summary: z.string(),
+        }),
+      )
+      .default([]),
+    watch: z.array(z.string()).default([]),
+  }),
+});
+
+export const collections = { tools, tests, changelog, roundups };
