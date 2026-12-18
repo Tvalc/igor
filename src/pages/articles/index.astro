@@ -1,0 +1,39 @@
+---
+// Weekly editorial: analysis, data stories and how-tos from src/content/articles/.
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { longDate, isoDate } from '../../lib/format';
+import { KIND_LABELS } from '../../lib/articles';
+import { SITE, EDITOR } from '../../site';
+
+const all = (await getCollection('articles', (a) => !a.data.draft)).sort((a, b) => b.data.published.valueOf() - a.data.published.valueOf());
+---
+
+<Base
+  title="AI Game Development Articles: Analysis, Data and How-Tos"
+  description="A new article every week on making games with AI: what the data says, what changed, and how to use AI game dev tools well. By the team behind the rankings."
+  crumbs={[{ name: 'Articles', href: '/articles/' }]}
+>
+  <article class="prose">
+    <h1>Articles on making games with AI</h1>
+    <div class="answer">
+      <p>
+        A new article every week: analysis of where AI game development is going, data from the {SITE.name} rankings,
+        and practical how-tos. Written by {EDITOR.name}, {EDITOR.role}. {SITE.name} is run by {SITE.owner}; we say so
+        whenever Makko comes up, and it's scored like every other tool.
+      </p>
+    </div>
+    <p class="meta">Follow along with the <a href="/articles.xml">RSS feed</a>.</p>
+    {
+      all.map((a) => (
+        <section>
+          <h2><a href={`/articles/${a.id}`}>{a.data.title}</a></h2>
+          <p class="meta">
+            {KIND_LABELS[a.data.kind]} · <time datetime={isoDate(a.data.published)}>{longDate(a.data.published)}</time>
+          </p>
+          <p>{a.data.description}</p>
+        </section>
+      ))
+    }
+  </article>
+</Base>

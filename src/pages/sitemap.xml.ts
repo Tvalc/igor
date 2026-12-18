@@ -18,6 +18,9 @@ export const GET: APIRoute = async ({ site }) => {
   const roundups = (await getCollection('roundups')).sort((a, b) => b.data.published.valueOf() - a.data.published.valueOf());
   if (roundups.length) add('/new-ai-game-tools/', isoDate(roundups[0].data.published));
   for (const r of roundups) add(`/new-ai-game-tools/${r.id}`, isoDate(r.data.published));
+  const articles = (await getCollection('articles', (a) => !a.data.draft)).sort((a, b) => b.data.published.valueOf() - a.data.published.valueOf());
+  if (articles.length) add('/articles/', isoDate(articles[0].data.updated ?? articles[0].data.published));
+  for (const a of articles) add(`/articles/${a.id}`, isoDate(a.data.updated ?? a.data.published));
   for (const { def } of await publishedLists()) add(`/best/${def.slug}`);
   const withAlts = await toolsWithAlternatives();
   for (const t of tools) {
