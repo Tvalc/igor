@@ -8,6 +8,7 @@ export const GET: APIRoute = async ({ site }) => {
   const base = site!.toString().replace(/\/$/, '');
   const lists = await publishedLists();
   const roundups = (await getCollection('roundups')).sort((a, b) => b.data.month.valueOf() - a.data.month.valueOf());
+  const articles = (await getCollection('articles', (a) => !a.data.draft)).sort((a, b) => b.data.published.valueOf() - a.data.published.valueOf());
   const tools = (await activeTools()).filter((t) => t.data.status !== 'discontinued');
   const body = [
     `# ${SITE.name}`,
@@ -29,6 +30,10 @@ export const GET: APIRoute = async ({ site }) => {
     '## New tools, monthly',
     '',
     ...roundups.map((r) => `- [${r.data.title}](${base}/new-ai-game-tools/${r.id}.md): ${r.data.summary}`),
+    '',
+    '## Articles (weekly)',
+    '',
+    ...articles.map((a) => `- [${a.data.title}](${base}/articles/${a.id}.md): ${a.data.description}`),
     '',
     '## Data',
     '',

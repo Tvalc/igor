@@ -71,7 +71,7 @@ export function faqPage(faqs: { q: string; a: string }[]) {
 }
 
 // Rankings and guides: a dated article, so answer engines can tell how fresh the facts are.
-export function article(a: { headline: string; description: string; url: string; dateModified: string }, base: string) {
+export function article(a: { headline: string; description: string; url: string; dateModified: string; datePublished?: string }, base: string) {
   const org = { '@type': 'Organization', name: SITE.name, url: `${base}/` };
   return {
     '@context': 'https://schema.org',
@@ -80,6 +80,7 @@ export function article(a: { headline: string; description: string; url: string;
     description: a.description,
     mainEntityOfPage: a.url,
     image: `${base}/og.png`,
+    ...(a.datePublished ? { datePublished: a.datePublished } : {}),
     dateModified: a.dateModified,
     author: editor(base),
     publisher: org,
