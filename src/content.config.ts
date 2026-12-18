@@ -145,4 +145,32 @@ const roundups = defineCollection({
   }),
 });
 
-export const collections = { tools, tests, changelog, roundups };
+// Games made with AI tools, shown at /games/. A file exists only once Tony has approved the game:
+// submissions arrive as GitHub issues (or email) and an approved one becomes a YAML file here.
+const games = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/games' }),
+  schema: z.object({
+    title: z.string(),
+    tagline: z.string().max(140),
+    description: z.string(),
+    // How it was made, in the maker's words where possible. Shown on the game page.
+    how_made: z.string().optional(),
+    creator: z.object({ name: z.string(), url: z.string().url().optional() }),
+    // Where the game lives. embed_url is set only when the host allows it in an iframe
+    // (itch.io's html-classic.itch.zone URL, a Makko play link, or /games/<slug>/play/ for builds we host).
+    play_url: z.string().url(),
+    embed_url: z.string().optional(),
+    aspect: z.enum(['16:9', '4:3', '1:1', '9:16']).default('16:9'),
+    cover: z.string().optional(), // /games/<slug>/cover.png or an https URL
+    genre: z.string().optional(),
+    // Slugs from src/content/tools; tools we don't list yet go in other_tools by name.
+    tools: z.array(z.string()).default([]),
+    other_tools: z.array(z.string()).default([]),
+    made_by_makko_team: z.boolean().default(false),
+    featured: z.boolean().default(false),
+    added: z.coerce.date(),
+    submission: z.string().url().optional(), // the GitHub issue it came from
+  }),
+});
+
+export const collections = { tools, tests, changelog, roundups, games };

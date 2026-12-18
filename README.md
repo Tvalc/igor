@@ -25,6 +25,11 @@ Brand name, logo and owner disclosure all come from `src/site.ts`.
   - `/stats` and `/data`: market numbers and the open CSV/JSON dataset, computed from the tool data.
   - `/changelog` and `/changelog.xml`: public log of data changes, from `src/data/changelog.yaml`.
   - `/badges/*.svg`: live ranking badges vendors can embed; `/editorial-policy` covers sources and corrections.
+  - `/games/*`: a hand-picked arcade of games made with AI, one YAML file per approved game in `src/content/games/`.
+    `/games/submit` sends a prefilled GitHub issue (template `submit-game.yml`) or an email to the corrections inbox.
+    Adding the `game: approved` label to a submission issue runs `.github/workflows/approve-game.yml`, which writes the
+    game file with `scripts/game-from-issue.mjs`, commits it to main, redeploys and closes the issue. Tool pages show the
+    games made with each tool.
   - `/methodology`, `/disclosure`, `/about`. The named editor and corrections inbox are set in `src/site.ts`.
 - **AI citation tracking:** `docs/ai-citations.md` has the monthly query list and log.
 - **Built for answer engines:**

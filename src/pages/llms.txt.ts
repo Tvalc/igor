@@ -2,12 +2,14 @@ import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { activeTools, publishedLists } from '../lib/lists';
 import { SITE } from '../site';
+import { allGames } from '../lib/games';
 
 // https://llmstxt.org: a curated index for language models and agents.
 export const GET: APIRoute = async ({ site }) => {
   const base = site!.toString().replace(/\/$/, '');
   const lists = await publishedLists();
   const roundups = (await getCollection('roundups')).sort((a, b) => b.data.month.valueOf() - a.data.month.valueOf());
+  const games = await allGames();
   const tools = (await activeTools()).filter((t) => t.data.status !== 'discontinued');
   const body = [
     `# ${SITE.name}`,
@@ -44,6 +46,10 @@ export const GET: APIRoute = async ({ site }) => {
     '',
     ...tools.map((t) => `- [${t.data.name}](${base}/tools/${t.id}.md): ${t.data.tagline}`),
     '',
+    ...(games.length
+      ? ['## Games made with AI', '', `Hand-picked playable games, each listing the AI tools that made it. [Arcade](${base}/games/), [submit a game](${base}/games/submit).`, '',
+         ...games.map((g) => `- [${g.data.title}](${base}/games/${g.id}) by ${g.data.creator.name}: ${g.data.tagline}${g.data.tools.length ? ` Tools: ${g.data.tools.join(', ')}.` : ''}`), '']
+      : []),
     '## About',
     '',
     `- [Methodology](${base}/methodology.md): rubric, weights and data rules`,
