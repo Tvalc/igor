@@ -1,0 +1,198 @@
+---
+import Base from '../../layouts/Base.astro';
+import GameCard from '../../components/site/GameCard.astro';
+import { ToolLogo } from '../../components/site/ToolLogo';
+import { buttonVariants } from '../../components/ui/button';
+import { ArrowUpRight, Maximize } from 'lucide-react';
+import { allGames, toolsOf, toolNames, ASPECT_CLASS, coverHue, type Game } from '../../lib/games';
+import { scoreTool } from '../../lib/score';
+import { CATEGORY_LABELS, longDate } from '../../lib/format';
+import { SITE } from '../../site';
+
+export async function getStaticPaths() {
+  return (await allGames()).map((game) => ({ params: { slug: game.id }, props: { game } }));
+}
+
+interface Props {
+  game: Game;
+}
+const { game } = Astro.props;
+const d = game.data;
+const frameClass = `relative block overflow-hidden rounded-xl border shadow-sm group ${ASPECT_CLASS[d.aspect]}`;
+const paragraphs = (s: string) => s.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+const coverAlt = `${d.title} screenshot`;
+const hue = coverHue(d.title);
+const gradient = `background: linear-gradient(135deg, oklch(0.45 0.16 ${hue}), oklch(0.3 0.12 ${(hue + 60) % 360}))`;
+const base = Astro.site!.toString().replace(/\/$/, '');
+const tools = await toolsOf(game);
+const names = toolNames(game, tools);
+const host = new URL(d.play_url).hostname.replace(/^www\./, '');
+// Builds we host ourselves run without same-origin rights, so they can't read this site's storage.
+const selfHosted = Boolean(d.embed_url?.startsWith('/'));
+const sandbox = selfHosted
+  ? 'allow-scripts allow-pointer-lock allow-forms allow-popups'
+  : 'allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-popups allow-popups-to-escape-sandbox';
+const others = await Promise.all(
+  (await allGames())
+    .filter((g) => g.id !== game.id)
+    .map(async (g) => ({ game: g, tools: await toolsOf(g), shared: g.data.tools.filter((t) => d.tools.includes(t)).length }))
+);
+const more = others.sort((a, b) => b.shared - a.shared).slice(0, 3);
+const description = `Play ${d.title} by ${d.creator.name} free in your browser. ${d.tagline}${names.length ? ` Made with ${names.join(', ')}.` : ''}`;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'VideoGame',
+    name: d.title,
+    description: d.tagline,
+    url: `${base}/games/${game.id}`,
+    sameAs: d.play_url,
+    author: { '@type': 'Person', name: d.creator.name, ...(d.creator.url ? { url: d.creator.url } : {}) },
+    ...(d.cover ? { image: new URL(d.cover, base).toString() } : {}),
+    ...(d.genre ? { genre: d.genre } : {}),
+    gamePlatform: d.embed_url ? 'Web browser' : undefined,
+    applicationCategory: 'Game',
+    datePublished: d.added.toISOString().slice(0, 10),
+  },
+];
+---
+
+<Base title={`${d.title}: a game made with AI`} description={description.slice(0, 300)} crumbs={[{ name: 'Games', href: '/games/' }, { name: d.title, href: `/games/${game.id}` }]} jsonLd={jsonLd}>
+  <div class="mt-6">
+    <p class="eyebrow">Game made with AI{d.genre && <> · {d.genre}</>}</p>
+    <h1 class="mt-2 text-3xl font-bold sm:text-5xl">{d.title}</h1>
+    <p class="text-muted-foreground mt-2">
+      by {d.creator.url ? <a class="underline" href={d.creator.url} rel="noopener">{d.creator.name}</a> : d.creator.name}
+      {d.made_by_makko_team && <> · <a class="underline" href="/disclosure">made by the Makko team, who run this site</a></>}
+    </p>
+  </div>
+
+  <section class="mt-6" aria-label="Play">
+    {
+      d.embed_url ? (
+        <div id="player" class={`bg-muted ${frameClass}`}>
+          <button
+            type="button"
+            id="play"
+            data-src={d.embed_url}
+            data-sandbox={sandbox}
+            data-title={d.title}
+            class="group absolute inset-0 grid size-full cursor-pointer place-items-center"
+            aria-label={`Play ${d.title}`}
+          >
+            {d.cover ? (
+              <img src={d.cover} alt="" class="absolute inset-0 size-full object-cover" />
+            ) : (
+              <span class="absolute inset-0" style={gradient}></span>
+            )}
+            <span class="absolute inset-0 bg-black/40 transition-colors group-hover:bg-black/30" />
+            <span class="bg-brand relative rounded-full px-8 py-4 text-lg font-bold text-white shadow-lg transition-transform group-hover:scale-105">▶ Play {d.title}</span>
+          </button>
+        </div>
+      ) : (
+        <a href={d.play_url} rel="noopener" class={frameClass}>
+          {d.cover ? <img src={d.cover} alt={coverAlt} class="absolute inset-0 size-full object-cover" /> : <span class="absolute inset-0" style={gradient}></span>}
+          <span class="absolute inset-0 grid place-items-center bg-black/40"><span class="bg-brand rounded-full px-8 py-4 text-lg font-bold text-white shadow-lg">Play on {host} ↗</span></span>
+        </a>
+      )
+    }
+    <div class="mt-3 flex flex-wrap items-center gap-2">
+      {d.embed_url && <button type="button" id="fullscreen" class={buttonVariants({ variant: 'outline', size: 'sm' })}><Maximize /> Full screen</button>}
+      <a href={d.play_url} rel="noopener" class={buttonVariants({ variant: 'outline', size: 'sm' })}>Open on {host} <ArrowUpRight /></a>
+    </div>
+  </section>
+
+  <div class="mt-10 grid gap-10 lg:grid-cols-[1fr_340px]">
+    <div class="space-y-8">
+      <section>
+        <h2 class="mb-3 text-2xl font-semibold">About the game</h2>
+        <p class="text-lg">{d.tagline}</p>
+        <div class="mt-4 space-y-4">{paragraphs(d.description).map((p) => <p>{p}</p>)}</div>
+      </section>
+      {
+        d.how_made && (
+          <section>
+            <h2 class="mb-3 text-2xl font-semibold">How it was made with AI</h2>
+            <div class="space-y-4">{paragraphs(d.how_made).map((p) => <p>{p}</p>)}</div>
+          </section>
+        )
+      }
+    </div>
+
+    <aside class="space-y-4">
+      <div class="bg-card rounded-xl border p-5 shadow-sm">
+        <h2 class="mb-3 text-lg font-semibold">AI tools used</h2>
+        {
+          names.length === 0 ? (
+            <p class="text-muted-foreground text-sm">Not listed yet.</p>
+          ) : (
+            <ul class="space-y-3">
+              {tools.map((t) => (
+                <li>
+                  <a href={`/tools/${t.id}`} class="hover:bg-accent -mx-2 flex items-center gap-3 rounded-lg px-2 py-1.5">
+                    <ToolLogo name={t.data.name} url={t.data.url} size="sm" />
+                    <span class="min-w-0 flex-1">
+                      <span class="block font-medium">{t.data.name}</span>
+                      <span class="text-muted-foreground block text-xs">{t.data.categories.map((c) => CATEGORY_LABELS[c]).join(', ')}</span>
+                    </span>
+                    <span class="num text-sm font-semibold">{scoreTool(t).score}</span>
+                  </a>
+                </li>
+              ))}
+              {d.other_tools.map((n) => <li class="text-muted-foreground text-sm">{n} <span class="text-xs">(not reviewed yet)</span></li>)}
+            </ul>
+          )
+        }
+        {tools.length > 0 && <p class="text-muted-foreground mt-3 text-xs">Scores are out of 100. <a class="underline" href="/methodology">How we score</a></p>}
+      </div>
+      <dl class="bg-card grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-xl border p-5 text-sm shadow-sm">
+        <dt class="text-muted-foreground">Maker</dt><dd>{d.creator.name}</dd>
+        {d.genre && <><dt class="text-muted-foreground">Genre</dt><dd>{d.genre}</dd></>}
+        <dt class="text-muted-foreground">Plays on</dt><dd>{d.embed_url ? 'Web browser' : host}</dd>
+        <dt class="text-muted-foreground">Added</dt><dd>{longDate(d.added)}</dd>
+      </dl>
+      <div class="bg-muted/30 rounded-xl border p-5 text-sm">
+        <p class="font-semibold">Made a game with AI?</p>
+        <p class="text-muted-foreground mt-1">Send it in. If it's fun, it goes in the arcade with credit and a link back to you.</p>
+        <a href="/games/submit" class={buttonVariants({ variant: 'default', size: 'sm', className: 'mt-3' })}>Submit your game</a>
+      </div>
+    </aside>
+  </div>
+
+  {
+    more.length > 0 && (
+      <section class="mt-14">
+        <h2 class="mb-4 text-2xl font-semibold">More games made with AI</h2>
+        <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{more.map(({ game: g, tools: ts }) => <GameCard game={g} toolNames={toolNames(g, ts)} />)}</ul>
+      </section>
+    )
+  }
+
+  <p class="text-muted-foreground mt-12 text-xs">
+    {d.title} belongs to {d.creator.name}. {SITE.name} links to and embeds it with the maker's permission. Problem with this page? Email <a class="underline" href={`mailto:${SITE.contact}`}>{SITE.contact}</a>.
+  </p>
+
+  <script is:inline>
+    (function () {
+      var btn = document.getElementById('play');
+      var player = document.getElementById('player');
+      if (btn) btn.addEventListener('click', function () {
+        var f = document.createElement('iframe');
+        f.src = btn.dataset.src;
+        f.title = btn.dataset.title;
+        f.setAttribute('sandbox', btn.dataset.sandbox);
+        f.setAttribute('allow', 'autoplay; fullscreen; gamepad; pointer-lock');
+        f.setAttribute('allowfullscreen', '');
+        f.className = 'absolute inset-0 size-full border-0 bg-black';
+        btn.replaceWith(f);
+        f.focus();
+        if (window.posthog) posthog.capture('game_play', { game: location.pathname });
+      });
+      var fs = document.getElementById('fullscreen');
+      if (fs && player) fs.addEventListener('click', function () {
+        if (btn && btn.isConnected) btn.click();
+        (player.requestFullscreen || player.webkitRequestFullscreen || function () {}).call(player);
+      });
+    })();
+  </script>
+</Base>

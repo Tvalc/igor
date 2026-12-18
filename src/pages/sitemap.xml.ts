@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import { activeTools, comparisonPairs, publishedLists, toolsWithAlternatives } from '../lib/lists';
 import { isoDate } from '../lib/format';
 import { GUIDES } from '../site';
+import { allGames } from '../lib/games';
 
 export const GET: APIRoute = async ({ site }) => {
   const base = site!.toString().replace(/\/$/, '');
@@ -31,6 +32,13 @@ export const GET: APIRoute = async ({ site }) => {
   const tests = (await getCollection('tests')).filter((t) => t.data.status === 'published');
   if (tests.length) add('/tests/');
   for (const t of tests) add(`/tests/${t.id}`, isoDate(t.data.date));
+  // The arcade is indexed once it has a game; the submit page goes with it.
+  const games = await allGames();
+  if (games.length) {
+    add('/games/', isoDate(new Date(Math.max(...games.map((g) => g.data.added.valueOf())))));
+    add('/games/submit');
+  }
+  for (const g of games) add(`/games/${g.id}`, isoDate(g.data.added));
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

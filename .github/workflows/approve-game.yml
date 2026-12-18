@@ -1,0 +1,73 @@
+name: Publish approved game
+
+# Tony curates the arcade: adding the "game: approved" label to a "Submit a game" issue
+# turns it into src/content/games/<slug>.yaml on main, redeploys the site and closes the issue.
+# Only people with triage rights on the repo can add labels, so submitters can't approve themselves.
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: approve-game
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event.label.name == 'game: approved'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - id: game
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_URL: ${{ github.event.issue.html_url }}
+        run: echo "slug=$(node scripts/game-from-issue.mjs)" >> "$GITHUB_OUTPUT"
+      - run: node scripts/validate-data.mjs
+      - run: npm run build
+        env:
+          SITE_URL: https://makeaigames.com
+      - name: Commit to main
+        env:
+          SLUG: ${{ steps.game.outputs.slug }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add "src/content/games/$SLUG.yaml"
+          [ -d "public/games/$SLUG" ] && git add "public/games/$SLUG"
+          git commit -m "Add game $SLUG to the arcade (#$NUMBER)"
+          git push origin HEAD:main
+      # Pushes made with GITHUB_TOKEN don't trigger other workflows, so start the deploy directly.
+      - name: Deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main
+      - name: Tell the submitter and close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLUG: ${{ steps.game.outputs.slug }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          gh issue comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body "Approved, thank you! Your game will be live in a few minutes at https://makeaigames.com/games/$SLUG"
+          gh issue close "$NUMBER" --repo "$GITHUB_REPOSITORY" --reason completed
+      - name: Report a failure on the issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          gh issue comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body "The publish step failed, so this game isn't live yet. Details: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          gh issue edit "$NUMBER" --repo "$GITHUB_REPOSITORY" --remove-label "game: approved"
