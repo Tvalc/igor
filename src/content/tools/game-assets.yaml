@@ -1,0 +1,77 @@
+name: "game-assets"
+url: "https://github.com/Rare-Works/game-assets"
+tagline: "MCP server that finds, previews and places free CC0 and CC-BY game art. It sources art; it doesn't generate it."
+description: "game-assets, by Rare-Works, is an open-source MCP server and Claude Code plugin that lets an AI agent (Claude, Codex, Cursor and others) find existing free game art that fits your game, show it to you and place it in the project. It does not generate art: it searches dozens of free sources (Poly Haven, ambientCG, Kenney's kits, Quaternius, OpenGameArt, Sketchfab and more) for sprites, tilesets, models, textures, sounds, fonts and UI. It reads the game's style from its docs, screenshots and existing art, sets it and says what it chose and why, and it takes up to 4 reference pictures of the game to show beside the candidates. If no style is settled, it can set up 2 to 4 candidate looks you switch between in the running game. Only CC0 gets in by default; CC-BY and OGA-BY art gets in when you agree to credit, and the tool writes every credit line. Every placed file's source, licence proof and the reason it was picked are recorded in game-assets.json."
+best_for: "Placeholder or final art from free CC0 and CC-BY sources, placed with its licence checked and credits written. Not an art generator."
+categories:
+- art-2d
+- code
+tags:
+- mcp
+- open-source
+- asset-sourcing
+- cc0
+- claude-code
+status: active
+platforms:
+- plugin
+- cli
+engines:
+- unity
+- godot
+- unreal
+- web
+- blender
+exports:
+- png
+- sprite-sheet
+- glb
+- pbr-maps
+skill_level: intermediate
+pricing:
+  model: open-source
+  free_tier: 'yes'
+  starting_price_usd: null
+  notes: "Free and open source. No account needed. Poly Pizza and Sketchfab need your own free key or token; every other source works without one."
+license:
+  commercial_use: 'yes'
+  open_source: true
+  notes: "The code is MIT. The art it places is CC0 by default, or CC-BY and OGA-BY when you allow credit (it writes the credit lines your game must show). Share-alike, GPL, non-commercial and no-derivatives licences are always refused. The maker says this is not legal advice."
+features:
+  pixel_art: 'yes'
+  sprite_sheets: 'yes'
+  tilesets: 'yes'
+  consistent_characters: 'no'
+  custom_training: 'no'
+  api: partial
+  mcp: 'yes'
+  model_choice: 'yes'
+  engine_integration: partial
+  scene_editing: partial
+  runs_game: 'no'
+feature_notes:
+  pixel_art: "Finds existing free pixel art, filterable by tile size; it does not draw new art"
+  sprite_sheets: "Finds existing sprite sheets and shows the frame size they seem to have"
+  tilesets: "Finds existing free tilesets"
+  consistent_characters: "Keeps searches to the game's chosen look, but it cannot make new poses or views of a character"
+  custom_training: "No generation, so nothing to train"
+  api: "MCP server and a command line; no hosted API"
+  mcp: "MCP server in the official MCP Registry, plus a Claude Code plugin and a Claude Desktop installer"
+  model_choice: "Works with any MCP client (Claude, Codex, Cursor, VS Code and others)"
+  engine_integration: "Writes files into Unity, Godot, Unreal or web project folders, and has a Blender add-on; it does not run inside the engine"
+  scene_editing: "Places and swaps asset files at fixed paths the game code uses; it doesn't edit scenes"
+  runs_game: "Does not run the game"
+plans:
+- name: "Open source"
+  price_usd: 0
+  period: free
+  includes: "Everything; MIT licence"
+sources:
+- https://github.com/Rare-Works/game-assets
+- https://github.com/Rare-Works/game-assets/blob/main/README.md
+- https://github.com/Rare-Works/game-assets/blob/main/CHANGELOG.md
+- https://github.com/Rare-Works/game-assets/blob/main/LICENSE
+- https://pypi.org/project/game-assets/
+- https://glama.ai/mcp/servers/Rare-Works/game-assets
+needs_verification: []
+last_verified: '2026-12-22'
