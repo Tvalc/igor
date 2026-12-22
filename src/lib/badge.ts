@@ -9,7 +9,7 @@ import { BADGE_STYLE, SITE } from '../site';
 export async function badgeFor(tool: Tool) {
   const score = scoreTool(tool, groupOf(tool)).score;
   let best: { rank: number; title: string; slug: string } | undefined;
-  for (const { def, ranked } of await listsContaining(tool)) {
+  for (const { def, ranked } of tool.data.badge_headline === 'score' ? [] : await listsContaining(tool)) {
     const rank = ranked.findIndex((s) => s.tool.id === tool.id) + 1;
     if (rank > 0 && rank <= 10 && (!best || rank < best.rank)) best = { rank, title: def.title, slug: def.slug };
   }

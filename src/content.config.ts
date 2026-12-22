@@ -77,6 +77,9 @@ const tools = defineCollection({
         cookie: z.string().optional(),
       })
       .optional(),
+    // What the badge and share card lead with: the tool's best list placement, or just its score when that
+    // placement describes the wrong thing about the tool.
+    badge_headline: z.enum(['placement', 'score']).default('placement'),
     sponsored: z.boolean().default(false),
     makko_owned: z.boolean().default(false),
     // Set only after a published hands-on test. Never estimated.

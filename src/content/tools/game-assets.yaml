@@ -13,6 +13,7 @@ tags:
 - cc0
 - claude-code
 status: active
+badge_headline: score
 platforms:
 - plugin
 - cli
