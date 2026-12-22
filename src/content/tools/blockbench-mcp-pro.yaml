@@ -1,0 +1,67 @@
+name: "Blockbench MCP Pro"
+url: "https://clutchmeister.itch.io/blockbench-mcp-pro"
+tagline: "Plugin that lets Claude, Cursor or any MCP AI build, color, animate and export low-poly models inside Blockbench."
+description: "Blockbench MCP Pro, by Clutchmeister, is a paid plugin that connects AI assistants to Blockbench, the free low-poly 3D modeling app. You describe a model and the AI builds it cube by cube in your Blockbench window, picks a palette, adds pixel-art textures, sets pivots for moving parts, checks its work from 7 screenshot angles, animates it and exports it. This is a different job from text-to-3D generators like Meshy or Tripo: it doesn't hand you a generated mesh, it drives an editor, so every step is a normal Blockbench edit you can undo or change by hand. The export formats (GLB, glTF, OBJ, FBX, .bbmodel), keyframe and preset animations (walk, bob, spin, swing, open, pulse) and turntable and animation GIF recording are documented on the store page before you buy. A free CC0 sample pack made with it is on the same itch.io page."
+best_for: "Chunky low-poly and Minecraft-style props and characters that an AI builds and animates inside Blockbench, where you can keep editing."
+categories:
+- art-3d
+- code
+tags:
+- mcp
+- blockbench
+- low-poly
+- 3d
+status: active
+platforms:
+- plugin
+engines: []
+exports:
+- glb
+- fbx
+- obj
+- gif
+skill_level: intermediate
+pricing:
+  model: one-time
+  free_tier: 'no'
+  starting_price_usd: 7.99
+  notes: "$7.99 one-time on itch.io (on sale for $6.39 in the Winter Sale 2026); free updates. Needs the free Blockbench 5.0+ desktop app and an MCP-capable AI app, such as Claude Desktop or Claude Code with a Claude subscription."
+license:
+  commercial_use: unknown
+  open_source: false
+  notes: "The store page doesn't say what licence applies to models you build with it. The sample pack the author made with it is CC0."
+features:
+  text_to_3d: 'yes'
+  pbr_textures: 'no'
+  auto_rigging: partial
+  low_poly: 'yes'
+  api: partial
+  mcp: 'yes'
+  scene_editing: 'yes'
+  model_choice: 'yes'
+  engine_integration: 'no'
+  runs_game: 'no'
+feature_notes:
+  text_to_3d: "The AI builds the model from your description, piece by piece in Blockbench, rather than generating a mesh"
+  pbr_textures: "Pixel-art materials (16, with optional wear) and a palette texture, not PBR maps"
+  auto_rigging: "Groups moving parts with pivots for keyframe animation; no bone rigging of a finished character"
+  low_poly: "Cube-based low-poly models by design"
+  api: "Local MCP server on 127.0.0.1; no hosted API"
+  mcp: "26 MCP tools; Claude Desktop installer, Claude Code, Cursor, VS Code and any MCP client over HTTP"
+  scene_editing: "Builds and edits models in Blockbench, including opening an existing .bbmodel or .glb; every change can be undone"
+  model_choice: "Works with any MCP client, so you pick the AI"
+  engine_integration: "Runs inside Blockbench, a modeling app, not inside a game engine; exports for Godot, Unity, Unreal, Roblox or Three.js"
+  runs_game: "Does not run a game"
+plans:
+- name: "Plugin"
+  price_usd: 7.99
+  period: one-time
+  includes: "Plugin, Claude Desktop installer, quick start, 70-prompt cookbook, example models; free updates"
+sources:
+- https://clutchmeister.itch.io/blockbench-mcp-pro
+- https://clutchmeister.itch.io/tiny-dungeon-pack
+- https://clutchmeister.itch.io/
+needs_verification:
+- license.commercial_use
+- image_to_3d
+last_verified: '2026-12-22'

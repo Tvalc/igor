@@ -1,5 +1,10 @@
 # Public log of data and ranking changes, newest first. Shown at /changelog and /changelog.xml.
 # The weekly refresh job appends one entry per meaningful change: what changed, on which tool, and the source.
+- id: 2026-12-22-game-assets-blockbench-mcp-pro
+  date: 2026-12-22
+  title: Added game-assets and Blockbench MCP Pro
+  body: game-assets (an open-source MCP server that finds, previews and places free CC0 and CC-BY game art, with licence checks and credit lines; it sources art and does not generate it) and Blockbench MCP Pro (a plugin that lets an MCP AI build, texture, animate and export low-poly models inside Blockbench) were suggested by their makers and scored from their own public docs under the same rules as every other tool.
+  tools: [game-assets, blockbench-mcp-pro]
 - id: 2026-12-17-new-lists-faq-roundup
   date: 2026-12-17
   title: Twelve new rankings, an FAQ and a monthly roundup
