@@ -5,58 +5,90 @@ import queueScript from '../../client/follow-up-desk.js?raw';
 
 <FollowUpDesk
   page="lead-follow-up"
-  title="Lead follow-up queue"
-  description="Build a browser-local callback queue from anonymized CSV. See which leads need action and why."
+  title="Today's plumbing callbacks"
+  description="Work through missed calls, service requests, and open estimates on a browser-local dispatch board."
 >
   <header class="wrap desk-tool-intro">
-    <h1>Lead follow-up queue</h1>
-    <p class="desk-intro-text">Paste or upload anonymized rows. We'll show which leads need an action and why.</p>
+    <div>
+      <h1>Today's plumbing callbacks</h1>
+      <p class="desk-intro-text">Work through missed calls, service requests, and open estimates.</p>
+    </div>
+    <div class="desk-sample-controls">
+      <span class="desk-badge sample" id="sample-label">Fictional sample jobs</span>
+      <button type="button" class="desk-text-button" id="toggle-sample" disabled>Hide sample jobs</button>
+      <a href="#add-job" class="desk-mobile-add desk-button primary">Add a job</a>
+    </div>
   </header>
+
   <div class="wrap desk-workspace">
-    <form class="desk-intake" id="queue-form" aria-labelledby="add-leads" autocomplete="off">
-      <h2 id="add-leads">Add leads</h2>
-      <div class="desk-input-actions">
-        <button class="desk-button secondary" type="button" id="load-sample" disabled>Load sample</button>
-        <button class="desk-button secondary" type="button" id="upload-csv" disabled>Upload CSV</button>
-        <input id="csv-file" type="file" accept=".csv,text/csv" aria-label="Upload CSV file" hidden />
+    <section class="desk-board" aria-label="Callback board">
+      <div class="desk-filters" role="group" aria-label="Filter jobs">
+        <button type="button" data-filter="all" aria-pressed="true" disabled>All jobs</button>
+        <button type="button" data-filter="callback" aria-pressed="false" disabled>Call back</button>
+        <button type="button" data-filter="estimate" aria-pressed="false" disabled>Open estimates</button>
       </div>
-      <div class="desk-paste">
-        <label class="mono" for="csv-input">Paste CSV</label>
-        <textarea id="csv-input" rows="4" spellcheck="false" aria-describedby="csv-privacy" placeholder={'id,received_at,status,reply_status\nP-104,2026-12-22T16:20Z,open,unreplied'}></textarea>
-      </div>
-      <div class="desk-window">
-        <label for="response-window">Response window</label>
-        <div class="desk-window-value mono">
-          <input id="response-window" type="number" value="60" min="1" max="10080" required /> min
-        </div>
-      </div>
-      <button class="desk-button primary" type="submit" id="build-queue" disabled>Build queue</button>
-      <p class="desk-note" id="csv-privacy">Your rows stay in this browser. Use lead IDs and omit customer names and contact details.</p>
-      <details class="desk-note">
-        <summary>CSV format</summary>
-        <p>Use <code>id</code>, <code>received_at</code>, <code>status</code> and <code>reply_status</code>. Optional columns are <code>summary</code> and <code>replied_at</code>.</p>
-        <p>Use timestamps with a timezone, such as <code>2026-12-22T16:20Z</code>. Use <code>open</code>, <code>pending</code> or <code>new</code> for active leads and <code>unreplied</code> or <code>replied</code> for reply status. Mark finished leads <code>completed</code> and do-not-contact leads <code>suppressed</code>.</p>
-      </details>
-      <p id="queue-error" class="desk-error" role="alert" hidden></p>
-      <noscript><p>This tool needs JavaScript to read CSV and build the queue.</p></noscript>
-    </form>
-    <section class="desk-screen desk-results" aria-labelledby="callback-queue">
-      <header class="desk-results-header">
-        <div>
-          <h2 id="callback-queue">Callback queue</h2>
-          <p id="queue-mode" class="mono" hidden>Example data · fictional</p>
-        </div>
-        <button class="desk-button secondary" id="export-csv" type="button" disabled>Export CSV <span aria-hidden="true">↓</span></button>
-      </header>
-      <dl class="desk-stats" aria-label="Queue totals">
-        <div><dt>Action due</dt><dd class="mono" id="count-due">00</dd></div>
-        <div><dt>Upcoming</dt><dd class="mono" id="count-upcoming">00</dd></div>
-        <div><dt>Needs review</dt><dd class="mono" id="count-review">00</dd></div>
-      </dl>
-      <p id="queue-message" class="desk-result-note" role="status">Load the fictional sample or add your own rows to get started.</p>
-      <ol id="queue-items" class="desk-rows" aria-label="Prioritized leads"></ol>
+      <ul id="dispatch-jobs" class="desk-jobs"></ul>
+      <p id="dispatch-empty" class="desk-board-note" hidden></p>
+      <p id="dispatch-message" class="desk-sr-only" role="status"></p>
+      <noscript><p class="desk-board-note">Enable JavaScript to use the dispatch board.</p></noscript>
     </section>
+    <form class="desk-intake" id="add-job" aria-labelledby="add-job-heading" autocomplete="off">
+      <h2 id="add-job-heading">Add a job</h2>
+      <p>Use a job ID or short description. Keep names and phone numbers in your existing system.</p>
+      <label for="job-description">Job</label>
+      <input id="job-description" required maxlength="120" placeholder="e.g. Water heater repair" />
+      <label for="job-source">Came in by</label>
+      <select id="job-source">
+        <option>Missed call</option>
+        <option>Web request</option>
+        <option>Text message</option>
+        <option>Estimate sent</option>
+        <option>Other</option>
+      </select>
+      <label for="job-next-step">Next step</label>
+      <select id="job-next-step">
+        <option value="callback">Call back</option>
+        <option value="estimate">Follow up on an estimate</option>
+      </select>
+      <button type="submit" id="add-job-button" class="desk-button secondary" disabled>Add to callback list</button>
+      <a id="open-csv" href="#csv-tools">Import from CSV <span aria-hidden="true">↗</span></a>
+    </form>
   </div>
-  <button slot="footer" type="button" class="desk-text-button" id="download-tool" disabled>Download the tool <span aria-hidden="true">↓</span></button>
+
+  <details class="wrap desk-csv" id="csv-tools">
+    <summary>CSV import and export</summary>
+    <div class="desk-csv-body">
+      <form id="queue-form" aria-label="Import CSV" autocomplete="off">
+        <p>Paste or upload anonymized rows. A new import replaces the previous CSV batch. Jobs you add by hand stay on the board.</p>
+        <div class="desk-input-actions">
+          <button class="desk-button outline" type="button" id="upload-csv" disabled>Upload CSV</button>
+          <button class="desk-button outline" type="button" id="load-sample" disabled>Load sample CSV</button>
+          <input id="csv-file" type="file" accept=".csv,text/csv" aria-label="Upload CSV file" hidden />
+        </div>
+        <label for="csv-input">Paste CSV</label>
+        <textarea id="csv-input" rows="4" spellcheck="false" placeholder={'id,received_at,status,reply_status\nP-104,2026-12-22T16:20Z,open,unreplied'}></textarea>
+        <div class="desk-window">
+          <label for="response-window">Response window (minutes)</label>
+          <input id="response-window" type="number" value="60" min="1" max="10080" required />
+        </div>
+        <button class="desk-button primary" type="submit" id="build-queue" disabled>Import rows</button>
+        <details class="desk-note">
+          <summary>CSV format</summary>
+          <p>Use <code>id</code>, <code>received_at</code>, <code>status</code> and <code>reply_status</code>. Optional columns are <code>summary</code>, <code>replied_at</code> and <code>next_step</code> (use <code>estimate</code> for open estimates).</p>
+          <p>Include a time zone, such as <code>2026-12-22T16:20Z</code>. Use <code>open</code>, <code>pending</code> or <code>new</code> for active jobs, <code>unreplied</code> or <code>replied</code> for reply status, <code>completed</code> for finished jobs and <code>suppressed</code> for do-not-contact jobs.</p>
+        </details>
+        <p id="queue-message" class="desk-note" role="status"></p>
+        <p id="queue-error" class="desk-error" role="alert" hidden></p>
+      </form>
+      <section class="desk-export" aria-labelledby="export-heading">
+        <h2 id="export-heading">Keep a copy of the board</h2>
+        <p>Jobs and contact marks clear when you reload or close the page. Export CSV saves a spreadsheet snapshot, including contacted jobs.</p>
+        <button type="button" id="export-csv" class="desk-button outline" disabled>Export CSV <span aria-hidden="true">↓</span></button>
+      </section>
+    </div>
+  </details>
+
+  <span slot="footer">Works in your browser. Jobs clear on reload. Export CSV to keep a copy.</span>
+  <button slot="footer-action" type="button" class="desk-text-button" id="download-tool" disabled>Download offline copy <span aria-hidden="true">↓</span></button>
   <script slot="script" id="desk-script" is:inline type="module" set:html={queueScript}></script>
 </FollowUpDesk>

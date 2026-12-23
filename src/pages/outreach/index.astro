@@ -3,51 +3,60 @@ import FollowUpDesk from '../../layouts/FollowUpDesk.astro';
 import { SITE } from '../../site';
 
 const examples = [
-  { id: 'P-104', name: 'Water heater estimate', state: 'Overdue' },
-  { id: 'P-112', name: 'Drain cleaning inquiry', state: 'Reply due' },
-  { id: 'P-126', name: 'Repipe estimate', state: 'Verify status' },
+  { name: 'Active leak under kitchen sink', detail: 'Missed call · 8:12 AM', state: 'Call back', tone: 'urgent' },
+  { name: 'Tankless water heater quote', detail: 'Estimate sent yesterday', state: 'Follow up', tone: 'routine' },
 ];
 ---
 
 <FollowUpDesk
   page="outreach"
-  title="Follow-Up Desk for Seattle-area service businesses"
-  description="Turn an anonymized list of inquiries and open estimates into a callback queue your team can act on today."
+  title="Plumbing Callback Desk for Seattle shops"
+  description="See which missed calls, leaks, and water heater quotes your plumbing shop still needs to follow up on."
 >
   <section class="wrap desk-hero" aria-labelledby="desk-heading">
     <div class="desk-hero-copy">
-      <p class="eyebrow mono">For Seattle-area service businesses</p>
-      <h1 id="desk-heading">Know who to call back next.</h1>
-      <p class="desk-intro-text">Turn an anonymized list of inquiries and open estimates into a callback queue your team can act on today.</p>
-      <a class="desk-button primary" href="/lead-follow-up/">Try the free queue <span aria-hidden="true">↗</span></a>
-      <p class="desk-note">No account. Your rows stay on your device.</p>
+      <p class="eyebrow">For Seattle plumbing shops</p>
+      <h1 id="desk-heading">Keep plumbing callbacks off the scrap paper.</h1>
+      <p class="desk-intro-text">See which missed calls, leaks, and water heater quotes your office still needs to follow up on.</p>
+      <a class="desk-button primary" href="/lead-follow-up/">Try the plumbing demo <span aria-hidden="true">→</span></a>
+      <p class="desk-note">Sample jobs are ready to try. No sign-in required.</p>
     </div>
-    <section class="desk-screen desk-preview" aria-labelledby="preview-heading">
-      <header class="preview-line">
-        <h2 id="preview-heading" class="mono">Callback queue</h2>
-        <span class="example-mark mono">Example data</span>
-      </header>
-      <ul>
-        {examples.map(({ id, name, state }) => (
-          <li class="preview-line">
-            <div><span class="sample-id mono">{id}</span><strong>{name}</strong></div>
-            <span class="preview-state mono">{state}</span>
-          </li>
-        ))}
-      </ul>
-      <p class="mono">Review the reason and choose the next action for each lead.</p>
+    <section class="desk-preview" aria-labelledby="preview-heading">
+      <img
+        src="/outreach/plumber-water-heater.webp"
+        width="1280"
+        height="731"
+        fetchpriority="high"
+        alt="A plumber checking the copper pipes above a tank water heater"
+      />
+      <div class="preview-content">
+        <header class="preview-line">
+          <h2 id="preview-heading">Today's callbacks</h2>
+          <span class="desk-badge sample">Sample jobs</span>
+        </header>
+        <ul>
+          {examples.map(({ name, detail, state, tone }) => (
+            <li class="preview-line">
+              <div><strong>{name}</strong><p>{detail}</p></div>
+              <span class:list={['desk-badge', tone]}>{state}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   </section>
   <section id="setup" class="wrap desk-setup" aria-labelledby="setup-heading">
     <div>
-      <h2 id="setup-heading">Connect one intake source.</h2>
-      <p>We configure the workflow in accounts you own, verify it with you, and hand over the setup. You pay separately for compute and software.</p>
+      <h2 id="setup-heading">Want it connected to your shop?</h2>
+      <p>We connect your quote inbox or another single intake source, confirm it with your office, and leave the setup in your accounts. You pay your providers directly for compute and software.</p>
+      <a class="desk-text-link" href={'mailto:' + SITE.contact + '?subject=Plumbing%20Callback%20Desk%20setup'}>Ask about setup <span aria-hidden="true">↗</span></a>
     </div>
     <dl>
-      <div><dt class="mono">$750</dt><dd>One-time pilot setup</dd></div>
-      <div><dt class="mono">$49/mo</dt><dd>Optional repairs, up to 30 minutes included</dd></div>
-      <div><dt class="mono">$125/hr</dt><dd>Approved extra time and new work</dd></div>
+      <div><dt>$750</dt><dd>One-time setup</dd></div>
+      <div><dt>$49/month</dt><dd>Optional repairs · up to 30 minutes included</dd></div>
+      <div><dt>$125/hour</dt><dd>Approved additional time or new work</dd></div>
     </dl>
   </section>
   <span slot="footer">Published on <a href="/">{SITE.name}</a></span>
+  <a slot="footer-action" href="/lead-follow-up/">Try the plumbing demo <span aria-hidden="true">↗</span></a>
 </FollowUpDesk>
