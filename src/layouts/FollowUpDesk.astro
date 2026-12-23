@@ -1,0 +1,46 @@
+---
+import { SITE } from '../site';
+import styles from '../styles/follow-up-desk.css?raw';
+
+interface Props {
+  title: string;
+  description: string;
+  page: 'outreach' | 'lead-follow-up';
+}
+
+const { title, description, page } = Astro.props;
+const setup = new URL('/outreach/#setup', Astro.site);
+const home = new URL('/outreach/', Astro.site);
+const canonical = new URL('/' + page + '/', Astro.site);
+const contact = 'mailto:' + SITE.contact + '?subject=Follow-Up%20Desk%20pilot';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,follow" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <title>{title} | {SITE.name}</title>
+    <style id="desk-styles" is:inline set:html={styles}></style>
+  </head>
+  <body>
+    <div class="desk">
+      <a class="skip-link" href="#main">Skip to content</a>
+      <header class="desk-header">
+        <div class="wrap desk-nav">
+          <a class="desk-brand" href={home}>Follow-Up Desk</a>
+          <a class="desk-nav-link mono" href={page === 'outreach' ? '#setup' : setup}>Setup &amp; support</a>
+        </div>
+      </header>
+      <main id="main"><slot /></main>
+      <footer class="wrap desk-footer">
+        <slot name="footer" />
+        <a href={contact}>Ask about setup <span aria-hidden="true">↗</span></a>
+      </footer>
+    </div>
+    <slot name="script" />
+  </body>
+</html>
