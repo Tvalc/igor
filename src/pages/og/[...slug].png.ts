@@ -17,7 +17,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
     const ranks = (await listsContaining(tool))
       .map(({ def, ranked }) => ({ title: def.title.replace(/^Best /, ''), rank: ranked.findIndex((r) => r.tool.id === tool.id) + 1 }))
       .sort((a, b) => a.rank - b.rank);
-    const best = ranks[0];
+    const best = d.badge_headline === 'score' ? undefined : ranks[0];
     paths.push({
       params: { slug: `tools/${tool.id}` },
       props: {
