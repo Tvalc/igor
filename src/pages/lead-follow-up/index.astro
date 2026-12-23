@@ -1,0 +1,62 @@
+---
+import FollowUpDesk from '../../layouts/FollowUpDesk.astro';
+import queueScript from '../../client/follow-up-desk.js?raw';
+---
+
+<FollowUpDesk
+  page="lead-follow-up"
+  title="Lead follow-up queue"
+  description="Build a browser-local callback queue from anonymized CSV. See which leads need action and why."
+>
+  <header class="wrap desk-tool-intro">
+    <h1>Lead follow-up queue</h1>
+    <p class="desk-intro-text">Paste or upload anonymized rows. We'll show which leads need an action and why.</p>
+  </header>
+  <div class="wrap desk-workspace">
+    <form class="desk-intake" id="queue-form" aria-labelledby="add-leads" autocomplete="off">
+      <h2 id="add-leads">Add leads</h2>
+      <div class="desk-input-actions">
+        <button class="desk-button secondary" type="button" id="load-sample" disabled>Load sample</button>
+        <button class="desk-button secondary" type="button" id="upload-csv" disabled>Upload CSV</button>
+        <input id="csv-file" type="file" accept=".csv,text/csv" aria-label="Upload CSV file" hidden />
+      </div>
+      <div class="desk-paste">
+        <label class="mono" for="csv-input">Paste CSV</label>
+        <textarea id="csv-input" rows="4" spellcheck="false" aria-describedby="csv-privacy" placeholder={'id,received_at,status,reply_status\nP-104,2026-12-22T16:20Z,open,unreplied'}></textarea>
+      </div>
+      <div class="desk-window">
+        <label for="response-window">Response window</label>
+        <div class="desk-window-value mono">
+          <input id="response-window" type="number" value="60" min="1" max="10080" required /> min
+        </div>
+      </div>
+      <button class="desk-button primary" type="submit" id="build-queue" disabled>Build queue</button>
+      <p class="desk-note" id="csv-privacy">Your rows stay in this browser. Use lead IDs and omit customer names and contact details.</p>
+      <details class="desk-note">
+        <summary>CSV format</summary>
+        <p>Use <code>id</code>, <code>received_at</code>, <code>status</code> and <code>reply_status</code>. Optional columns are <code>summary</code> and <code>replied_at</code>.</p>
+        <p>Use timestamps with a timezone, such as <code>2026-12-22T16:20Z</code>. Use <code>open</code>, <code>pending</code> or <code>new</code> for active leads and <code>unreplied</code> or <code>replied</code> for reply status. Mark finished leads <code>completed</code> and do-not-contact leads <code>suppressed</code>.</p>
+      </details>
+      <p id="queue-error" class="desk-error" role="alert" hidden></p>
+      <noscript><p>This tool needs JavaScript to read CSV and build the queue.</p></noscript>
+    </form>
+    <section class="desk-screen desk-results" aria-labelledby="callback-queue">
+      <header class="desk-results-header">
+        <div>
+          <h2 id="callback-queue">Callback queue</h2>
+          <p id="queue-mode" class="mono" hidden>Example data · fictional</p>
+        </div>
+        <button class="desk-button secondary" id="export-csv" type="button" disabled>Export CSV <span aria-hidden="true">↓</span></button>
+      </header>
+      <dl class="desk-stats" aria-label="Queue totals">
+        <div><dt>Action due</dt><dd class="mono" id="count-due">00</dd></div>
+        <div><dt>Upcoming</dt><dd class="mono" id="count-upcoming">00</dd></div>
+        <div><dt>Needs review</dt><dd class="mono" id="count-review">00</dd></div>
+      </dl>
+      <p id="queue-message" class="desk-result-note" role="status">Load the fictional sample or add your own rows to get started.</p>
+      <ol id="queue-items" class="desk-rows" aria-label="Prioritized leads"></ol>
+    </section>
+  </div>
+  <button slot="footer" type="button" class="desk-text-button" id="download-tool" disabled>Download the tool <span aria-hidden="true">↓</span></button>
+  <script slot="script" id="desk-script" is:inline type="module" set:html={queueScript}></script>
+</FollowUpDesk>
