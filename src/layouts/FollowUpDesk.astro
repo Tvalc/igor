@@ -12,7 +12,6 @@ const { title, description, page } = Astro.props;
 const setup = new URL('/outreach/#setup', Astro.site);
 const home = new URL('/outreach/', Astro.site);
 const canonical = new URL('/' + page + '/', Astro.site);
-const contact = 'mailto:' + SITE.contact + '?subject=Follow-Up%20Desk%20pilot';
 ---
 
 <!doctype html>
@@ -31,14 +30,14 @@ const contact = 'mailto:' + SITE.contact + '?subject=Follow-Up%20Desk%20pilot';
       <a class="skip-link" href="#main">Skip to content</a>
       <header class="desk-header">
         <div class="wrap desk-nav">
-          <a class="desk-brand" href={home}>Follow-Up Desk</a>
-          <a class="desk-nav-link mono" href={page === 'outreach' ? '#setup' : setup}>Setup &amp; support</a>
+          <a class="desk-brand" href={home}><span aria-hidden="true">P</span> Plumbing Callback Desk</a>
+          <a class="desk-nav-link" href={page === 'outreach' ? '#setup' : setup}>Setup &amp; support</a>
         </div>
       </header>
       <main id="main"><slot /></main>
       <footer class="wrap desk-footer">
         <slot name="footer" />
-        <a href={contact}>Ask about setup <span aria-hidden="true">↗</span></a>
+        <slot name="footer-action" />
       </footer>
     </div>
     <slot name="script" />

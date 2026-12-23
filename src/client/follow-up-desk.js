@@ -16,7 +16,23 @@ const uploadButton = get('upload-csv');
 const buildButton = get('build-queue');
 const exportButton = get('export-csv');
 const downloadButton = get('download-tool');
-let results = [];
+const jobForm = get('add-job');
+const jobInput = get('job-description');
+const dispatch = get('dispatch-jobs');
+const filters = [...document.querySelectorAll('[data-filter]')];
+const toggleSample = get('toggle-sample');
+const sampleJobs = [
+  ['P-104', 'Active leak under kitchen sink', '8:12 AM · Missed call · Ballard', 'callback', 'Call back'],
+  ['P-112', 'No hot water', '8:40 AM · Web request · West Seattle', 'callback', 'New request'],
+  ['P-126', 'Tankless water heater quote', 'Yesterday · Estimate sent · Beacon Hill', 'estimate', 'Estimate follow-up'],
+  ['P-120', 'Slow shower drain', '9:25 AM · Text message · Fremont', 'callback', 'Upcoming'],
+];
+let jobs = [];
+let imported = [];
+let shownFilter = 'all';
+let showSamples = true;
+let nextId = 1;
+let importedText = '';
 let sampleText = '';
 let uploadVersion = 0;
 
@@ -67,7 +83,7 @@ function parseCsv(text) {
   const columns = header.map((name) => normalize(name));
   const named = columns.filter(Boolean);
   if (new Set(named).size !== named.length) throw new Error('Give each CSV column a unique name.');
-  if (!columns.some((name) => ['id', 'summary', 'received_at', 'status', 'reply_status', 'replied_at'].includes(name))) {
+  if (!columns.some((name) => ['id', 'summary', 'received_at', 'status', 'reply_status', 'replied_at', 'next_step'].includes(name))) {
     throw new Error('Use the column names in CSV format, starting with id and received_at.');
   }
 
@@ -80,6 +96,7 @@ function parseCsv(text) {
       received: fields.get('received_at') ?? '',
       status: normalize(fields.get('status')),
       reply: normalize(fields.get('reply_status')),
+      nextStep: normalize(fields.get('next_step')),
       replied: fields.get('replied_at') ?? '',
       position,
     };
@@ -155,51 +172,103 @@ function prioritize(leads, now, responseWindow) {
   return { ranked, excluded };
 }
 
-function render(ranked, message, fictional = false) {
-  results = ranked;
-  const counts = { due: 0, upcoming: 0, review: 0 };
-  const rows = document.createDocumentFragment();
-  for (const lead of results) {
-    counts[lead.bucket] += 1;
-    const row = document.createElement('li');
-    const cells = [
-      ['span', 'sample-id mono', lead.id || 'Row ' + (lead.position + 2)],
-      ['strong', '', lead.summary],
-      ['span', 'desk-row-state mono', lead.state],
-      ['span', 'desk-row-reason', lead.reason],
-    ];
-    for (const [tag, className, value] of cells) {
-      const cell = document.createElement(tag);
-      cell.className = className;
-      cell.textContent = value;
-      row.append(cell);
-    }
-    rows.append(row);
+function boardJobs() {
+  const all = [...jobs, ...imported];
+  const working = all.filter((job) => !job.sample);
+  return showSamples ? [...working, ...all.filter((job) => job.sample)] : working;
+}
+
+function visibleJobs() {
+  return boardJobs().filter((job) => shownFilter === 'all' || (!job.contacted && job.type === shownFilter));
+}
+
+function jobElement(job) {
+  const row = document.createElement('li');
+  row.className = 'desk-job';
+  const description = document.createElement('div');
+  const name = document.createElement('strong');
+  name.tabIndex = -1;
+  name.textContent = job.name;
+  const meta = document.createElement('p');
+  meta.textContent = job.metadata + (job.sample ? ' · Sample' : '');
+  description.append(name, meta);
+  if (job.reason && !job.contacted) {
+    const reason = document.createElement('p');
+    reason.textContent = job.reason;
+    description.append(reason);
   }
-  for (const [key, count] of Object.entries(counts)) {
-    get('count-' + key).textContent = String(count).padStart(2, '0');
+
+  const state = document.createElement('span');
+  const urgent = !job.contacted && (job.state === 'Call back' || job.state === 'Overdue');
+  state.className = 'desk-badge ' + (job.contacted ? 'neutral' : urgent ? 'urgent' : job.type ? 'routine' : 'sample');
+  state.textContent = job.contacted ? 'Contacted' : job.state;
+  row.append(description, state);
+
+  if (!job.contacted && job.type) {
+    const mark = document.createElement('button');
+    mark.type = 'button';
+    mark.className = 'desk-button outline';
+    mark.textContent = 'Mark contacted';
+    mark.setAttribute('aria-label', 'Mark contacted: ' + job.name);
+    mark.addEventListener('click', () => {
+      const index = visibleJobs().indexOf(job);
+      job.contacted = true;
+      renderBoard();
+      get('dispatch-message').textContent = job.name + ' marked contacted.';
+      const next = dispatch.children[index]?.querySelector(shownFilter === 'all' ? 'strong' : 'button, strong');
+      (next ?? filters.find((button) => button.dataset.filter === shownFilter)).focus();
+    });
+    row.append(mark);
   }
-  get('queue-items').replaceChildren(rows);
-  get('queue-mode').hidden = !fictional;
-  get('queue-message').textContent = message;
-  exportButton.disabled = !ranked.length;
+  return row;
+}
+
+function renderBoard() {
+  const visible = visibleJobs();
+  dispatch.replaceChildren(...visible.map(jobElement));
+  const empty = get('dispatch-empty');
+  empty.hidden = visible.length > 0;
+  empty.textContent = shownFilter === 'all' ? 'No jobs yet. Add a job to start the board.' :
+    shownFilter === 'estimate' ? 'No open estimates.' : 'No pending callbacks.';
+  get('sample-label').hidden = !showSamples;
+  toggleSample.textContent = showSamples ? 'Hide sample jobs' : 'Show sample jobs';
+  for (const button of filters) {
+    button.setAttribute('aria-pressed', String(button.dataset.filter === shownFilter));
+  }
+  exportButton.disabled = !boardJobs().length;
 }
 
 function build() {
-  if (!form.reportValidity()) {
-    render([], 'Set a response window between 1 and 10080 minutes.');
-    return;
-  }
+  if (!form.reportValidity()) return;
 
   const alert = get('queue-error');
   alert.hidden = true;
   try {
-    const { ranked, excluded } = prioritize(parseCsv(input.value), Date.now(), windowInput.valueAsNumber);
-    const noun = ranked.length === 1 ? 'row' : 'rows';
+    const text = input.value;
+    const { ranked, excluded } = prioritize(parseCsv(text), Date.now(), windowInput.valueAsNumber);
+    const alreadyContacted = new Set(text === importedText ?
+      imported.filter((job) => job.contacted).map((job) => job.id) : []);
+    imported = ranked.map((lead) => {
+      const estimate = ['estimate', 'estimate_follow_up', 'open_estimate'].includes(lead.nextStep);
+      return {
+        id: lead.id,
+        name: lead.summary === 'Lead inquiry' && lead.id ? lead.id : lead.summary,
+        metadata: (lead.id || 'Row ' + (lead.position + 2)) + ' · CSV import',
+        type: lead.bucket === 'review' ? '' : estimate ? 'estimate' : 'callback',
+        state: estimate && lead.bucket !== 'review' ? 'Estimate follow-up' : lead.state,
+        reason: lead.reason,
+        sample: text === sampleText,
+        contacted: alreadyContacted.has(lead.id),
+      };
+    });
+    if (text === sampleText) showSamples = true;
+    if (text !== importedText) shownFilter = 'all';
+    importedText = text;
     const omitted = excluded ? ' ' + excluded + ' excluded (finished, suppressed or already replied).' : '';
-    render(ranked, ranked.length + ' ' + noun + ' in the queue.' + omitted, input.value === sampleText);
+    get('queue-message').textContent = ranked.length + ' rows added to the board.' + omitted;
+    renderBoard();
   } catch (error) {
-    render([], 'Check the CSV and build the queue again.');
+    get('queue-message').textContent = '';
     alert.textContent = error.message;
     alert.hidden = false;
   }
@@ -225,44 +294,95 @@ function download(contents, name, type) {
 
 function reset() {
   uploadVersion += 1;
-  form.reset();
   sampleText = '';
+  importedText = '';
+  imported = [];
+  showSamples = true;
+  shownFilter = 'all';
+  nextId = 1;
+  jobs = sampleJobs.map(([id, name, metadata, type, state]) => ({ id, name, metadata, type, state, sample: true }));
+  form.reset();
+  jobForm.reset();
+  jobInput.setCustomValidity('');
   get('queue-error').hidden = true;
-  render([], 'Load the fictional sample or add your own rows to get started.');
+  get('queue-message').textContent = '';
+  get('dispatch-message').textContent = '';
+  renderBoard();
 }
-
-reset();
 
 const offline = location.protocol === 'file:';
 if (offline) downloadButton.remove();
 else {
-  // Capture only the pristine tool, its styles and its inline script.
+  // Capture the unfilled board and forms with the same styles and script.
   const copy = '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width, initial-scale=1">' +
-    '<title>Lead follow-up queue | Offline copy</title>' + get('desk-styles').outerHTML +
+    '<title>Plumbing Callback Desk | Offline copy</title>' + get('desk-styles').outerHTML +
     '</head><body>' + document.querySelector('.desk').outerHTML +
     get('desk-script').outerHTML + '</body></html>';
   downloadButton.disabled = false;
   downloadButton.addEventListener('click', () => download(copy, 'follow-up-desk.html', 'text/html;charset=utf-8'));
 }
 
-sampleButton.disabled = false;
-uploadButton.disabled = false;
-buildButton.disabled = false;
+reset();
+for (const button of [...filters, toggleSample, get('add-job-button'), sampleButton, uploadButton, buildButton]) {
+  button.disabled = false;
+}
+
+for (const button of filters) {
+  button.addEventListener('click', () => {
+    shownFilter = button.dataset.filter;
+    renderBoard();
+    get('dispatch-message').textContent = visibleJobs().length + ' jobs shown.';
+  });
+}
+toggleSample.addEventListener('click', () => {
+  showSamples = !showSamples;
+  renderBoard();
+  get('dispatch-message').textContent = showSamples ? 'Sample jobs shown.' : 'Sample jobs hidden.';
+});
+
+jobInput.addEventListener('input', () => jobInput.setCustomValidity(''));
+jobForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const name = jobInput.value.trim();
+  if (!name) {
+    jobInput.setCustomValidity('Enter a job ID or a short description.');
+    jobInput.reportValidity();
+    return;
+  }
+  const type = get('job-next-step').value;
+  const time = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format();
+  jobs.unshift({
+    id: 'JOB-' + nextId++,
+    name,
+    metadata: time + ' · ' + get('job-source').value,
+    type,
+    state: type === 'estimate' ? 'Estimate follow-up' : 'Call back',
+  });
+  shownFilter = 'all';
+  renderBoard();
+  get('dispatch-message').textContent = name + ' added to the callback list.';
+  jobForm.reset();
+  dispatch.querySelector('strong').focus();
+});
+
+get('open-csv').addEventListener('click', () => {
+  get('csv-tools').open = true;
+});
 
 sampleButton.addEventListener('click', () => {
   uploadVersion += 1;
   const now = Date.now();
   const rows = [
-    ['P-104', 160, 'open', 'unreplied', 'Water heater estimate'],
-    ['P-112', 95, 'open', 'unreplied', 'Drain cleaning inquiry'],
-    ['P-120', 35, 'open', 'unreplied', 'Fixture installation'],
-    ['P-126', 72, 'open', '', 'Repipe estimate'],
-    ['P-130', 180, 'completed', 'replied', 'Leak check'],
-    ['P-140', 210, 'suppressed', '', 'Valve replacement'],
+    ['CSV-104', 160, 'open', 'unreplied', 'Water heater repair', 'callback'],
+    ['CSV-112', 95, 'open', 'unreplied', 'Drain cleaning quote', 'estimate'],
+    ['CSV-120', 35, 'open', 'unreplied', 'Fixture installation', 'callback'],
+    ['CSV-126', 72, 'open', '', 'Repipe estimate', 'estimate'],
+    ['CSV-130', 180, 'completed', 'replied', 'Leak check', 'callback'],
+    ['CSV-140', 210, 'suppressed', '', 'Valve replacement', 'callback'],
   ];
-  sampleText = 'id,received_at,status,reply_status,summary\n' + rows.map(
-    ([id, age, status, reply, summary]) => [id, new Date(now - age * minute).toISOString(), status, reply, summary].join(',')
+  sampleText = 'id,received_at,status,reply_status,summary,next_step\n' + rows.map(
+    ([id, age, status, reply, summary, nextStep]) => [id, new Date(now - age * minute).toISOString(), status, reply, summary, nextStep].join(',')
   ).join('\n');
   windowInput.value = '60';
   input.value = sampleText;
@@ -275,9 +395,8 @@ file.addEventListener('change', async () => {
   if (!selected) return;
   const request = ++uploadVersion;
   file.value = '';
-  input.value = '';
   get('queue-error').hidden = true;
-  render([], 'Reading the CSV file…');
+  get('queue-message').textContent = 'Reading the CSV file…';
   try {
     if (selected.size > limit) throw new Error('Use a CSV under 1 MB.');
     const text = await selected.text();
@@ -289,25 +408,26 @@ file.addEventListener('change', async () => {
     const alert = get('queue-error');
     alert.textContent = 'Could not read the file. Try a CSV under 1 MB or paste the rows.';
     alert.hidden = false;
-    render([], 'Upload or paste a CSV to continue.');
+    get('queue-message').textContent = '';
   }
 });
 
 input.addEventListener('input', () => {
   uploadVersion += 1;
   get('queue-error').hidden = true;
-  render([], 'Build the queue to see the updated rows.');
+  get('queue-message').textContent = 'Choose Import rows to update the board.';
 });
-windowInput.addEventListener('input', () => {
-  if (input.value.trim()) build();
+windowInput.addEventListener('change', () => {
+  if (importedText && input.value === importedText && windowInput.validity.valid) build();
 });
 form.addEventListener('submit', (event) => {
   event.preventDefault();
   build();
 });
 exportButton.addEventListener('click', () => {
-  const rows = [['id', 'summary', 'state', 'reason'], ...results.map(
-    (lead) => [lead.id, lead.summary, lead.state, lead.reason]
+  const rows = [['id', 'summary', 'state', 'reason', 'next_step', 'details', 'fictional'], ...boardJobs().map(
+    (job) => [job.id, job.name, job.contacted ? 'Contacted' : job.state, job.contacted ? '' : job.reason ?? '',
+      job.type, job.metadata, job.sample ? 'yes' : 'no']
   )];
   download(rows.map((row) => row.map(csvCell).join(',')).join('\r\n') + '\r\n', 'callback-queue.csv', 'text/csv;charset=utf-8');
 });
