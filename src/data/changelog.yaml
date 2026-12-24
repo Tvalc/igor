@@ -1,5 +1,10 @@
 # Public log of data and ranking changes, newest first. Shown at /changelog and /changelog.xml.
 # The weekly refresh job appends one entry per meaningful change: what changed, on which tool, and the source.
+- id: 2026-12-24-blockbench-mcp-pro-rights
+  date: 2026-12-24
+  title: Blockbench MCP Pro commercial rights confirmed
+  body: Blockbench MCP Pro's itch.io page says everything you make with it is yours, for personal or commercial projects, including games and assets you sell, so commercial use now reads Allowed instead of Not listed. The page also says it is an unofficial plugin, not affiliated with or endorsed by Blockbench, Anthropic, Cursor or Microsoft. Its maker pointed out the gap; the score was recomputed under the same rules as every other tool.
+  tools: [blockbench-mcp-pro]
 - id: 2026-12-22-game-assets-blockbench-mcp-pro
   date: 2026-12-22
   title: Added game-assets and Blockbench MCP Pro
