@@ -1,7 +1,7 @@
 name: "Blockbench MCP Pro"
 url: "https://clutchmeister.itch.io/blockbench-mcp-pro"
 tagline: "Plugin that lets Claude, Cursor or any MCP AI build, color, animate and export low-poly models inside Blockbench."
-description: "Blockbench MCP Pro, by Clutchmeister, is a paid plugin that connects AI assistants to Blockbench, the free low-poly 3D modeling app. You describe a model and the AI builds it cube by cube in your Blockbench window, picks a palette, adds pixel-art textures, sets pivots for moving parts, checks its work from 7 screenshot angles, animates it and exports it. This is a different job from text-to-3D generators like Meshy or Tripo: it doesn't hand you a generated mesh, it drives an editor, so every step is a normal Blockbench edit you can undo or change by hand. The export formats (GLB, glTF, OBJ, FBX, .bbmodel), keyframe and preset animations (walk, bob, spin, swing, open, pulse) and turntable and animation GIF recording are documented on the store page before you buy. A free CC0 sample pack made with it is on the same itch.io page."
+description: "Blockbench MCP Pro, by Clutchmeister, is a paid plugin that connects AI assistants to Blockbench, the free low-poly 3D modeling app. You describe a model and the AI builds it cube by cube in your Blockbench window, picks a palette, adds pixel-art textures, sets pivots for moving parts, checks its work from 7 screenshot angles, animates it and exports it. This is a different job from text-to-3D generators like Meshy or Tripo: it doesn't hand you a generated mesh, it drives an editor, so every step is a normal Blockbench edit you can undo or change by hand. The export formats (GLB, glTF, OBJ, FBX, .bbmodel), keyframe and preset animations (walk, bob, spin, swing, open, pulse) and turntable and animation GIF recording are documented on the store page before you buy. A free CC0 sample pack made with it is on the same itch.io page. It is an unofficial plugin, not affiliated with or endorsed by Blockbench, Anthropic, Cursor or Microsoft."
 best_for: "Chunky low-poly and Minecraft-style props and characters that an AI builds and animates inside Blockbench, where you can keep editing."
 categories:
 - art-3d
@@ -27,9 +27,9 @@ pricing:
   starting_price_usd: 7.99
   notes: "$7.99 one-time on itch.io (on sale for $6.39 in the Winter Sale 2026); free updates. Needs the free Blockbench 5.0+ desktop app and an MCP-capable AI app, such as Claude Desktop or Claude Code with a Claude subscription."
 license:
-  commercial_use: unknown
+  commercial_use: 'yes'
   open_source: false
-  notes: "The store page doesn't say what licence applies to models you build with it. The sample pack the author made with it is CC0."
+  notes: "The store page says everything you make with it is yours, for personal or commercial projects, including games and assets you sell. The sample pack the author made with it is CC0."
 features:
   text_to_3d: 'yes'
   pbr_textures: 'no'
@@ -62,6 +62,5 @@ sources:
 - https://clutchmeister.itch.io/tiny-dungeon-pack
 - https://clutchmeister.itch.io/
 needs_verification:
-- license.commercial_use
 - image_to_3d
-last_verified: '2026-12-22'
+last_verified: '2026-12-23'
