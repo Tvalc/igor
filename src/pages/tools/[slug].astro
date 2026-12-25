@@ -24,6 +24,8 @@ import {
 } from '../../lib/format';
 import { fromPrice, priceHeadline, priceLabel } from '../../lib/compare';
 import { SITE } from '../../site';
+import GameCard from '../../components/site/GameCard.astro';
+import { gamesUsing, toolsOf, toolNames } from '../../lib/games';
 import { BADGE_STYLES, DEFAULT_BADGE_STYLE, badgeEmbed, badgeFor, type BadgeStyle } from '../../lib/badge';
 
 export async function getStaticPaths() {
@@ -54,6 +56,7 @@ const facts: [string, string, string | undefined][] = [
   ['Skill level', d.skill_level[0].toUpperCase() + d.skill_level.slice(1), undefined],
   ['Last verified', isoDate(d.last_verified), undefined],
 ];
+const games = await Promise.all((await gamesUsing(tool.id)).slice(0, 6).map(async (g) => ({ game: g, tools: await toolsOf(g) })));
 const featureDefs = featuresFor(d.categories);
 const compareIds = [tool.id, ...alternatives.slice(0, 2).map((s) => s.tool.id)];
 const startPrice = fromPrice(tool);
@@ -211,6 +214,18 @@ const description = dead
                 ))}
               </div>
             )}
+          </section>
+        )
+      }
+
+      {
+        games.length > 0 && (
+          <section id="games" class="scroll-mt-32">
+            <div class="mb-4 flex flex-wrap items-end justify-between gap-2">
+              <h2 class="text-2xl font-semibold">Games made with {d.name}</h2>
+              <a class="text-brand inline-flex items-center gap-1 text-sm font-medium hover:underline" href="/games/">All games <ArrowRight className="size-4" /></a>
+            </div>
+            <ul class="grid gap-5 sm:grid-cols-2">{games.map(({ game, tools }) => <GameCard game={game} toolNames={toolNames(game, tools)} />)}</ul>
           </section>
         )
       }

@@ -1,0 +1,100 @@
+---
+import Base from '../../layouts/Base.astro';
+import GameCard from '../../components/site/GameCard.astro';
+import { allGames, toolsOf, toolNames } from '../../lib/games';
+import { buttonVariants } from '../../components/ui/button';
+import { SITE } from '../../site';
+import type { Tool } from '../../lib/score';
+
+const games = await allGames();
+const withTools = await Promise.all(games.map(async (g) => ({ game: g, tools: await toolsOf(g) })));
+// Filter chips: every listed tool used by at least one game, most used first.
+const counts = new Map<string, { tool: Tool; n: number }>();
+for (const { tools } of withTools) for (const t of tools) counts.set(t.id, { tool: t, n: (counts.get(t.id)?.n ?? 0) + 1 });
+const chips = [...counts.values()].sort((a, b) => b.n - a.n || a.tool.data.name.localeCompare(b.tool.data.name));
+const base = Astro.site!.toString().replace(/\/$/, '');
+const jsonLd = games.length
+  ? [{
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: 'Games made with AI',
+      itemListElement: games.map((g, i) => ({ '@type': 'ListItem', position: i + 1, url: `${base}/games/${g.id}`, name: g.data.title })),
+    }]
+  : [];
+---
+
+<Base
+  title="Games Made With AI: Play Them Free"
+  description="A hand-picked arcade of games made with AI game makers and AI art, code and audio tools. Play in your browser and see exactly which AI tools built each one."
+  crumbs={[{ name: 'Games', href: '/games/' }]}
+  noindex={games.length === 0}
+  jsonLd={jsonLd}
+>
+  <div class="mt-6 flex flex-wrap items-end justify-between gap-4">
+    <h1 class="text-3xl font-bold sm:text-5xl">Games made with AI</h1>
+    <a href="/games/submit" class={buttonVariants({ variant: 'default' })}>Submit your game</a>
+  </div>
+  <div class="answer">
+    <p>
+      Real, playable games made with AI tools, picked by hand. Every game lists the AI tools behind it, so you can see what
+      each tool is good for and make your own. Anyone can submit; we only publish games that are fun, finished enough to
+      play, and made with AI in a way that matters.
+    </p>
+  </div>
+
+  {
+    chips.length > 1 && (
+      <div class="mt-8 flex flex-wrap items-center gap-2" role="group" aria-label="Filter by AI tool">
+        <span class="text-muted-foreground mr-1 text-sm">Made with:</span>
+        <button type="button" data-chip="" aria-pressed="true" class="chip">All</button>
+        {chips.map(({ tool, n }) => (
+          <button type="button" data-chip={tool.id} aria-pressed="false" class="chip">{tool.data.name} <span class="text-muted-foreground">{n}</span></button>
+        ))}
+      </div>
+    )
+  }
+
+  {
+    games.length ? (
+      <ul class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {withTools.map(({ game, tools }) => <GameCard game={game} toolNames={toolNames(game, tools)} />)}
+      </ul>
+    ) : (
+      <div class="bg-muted/30 mt-10 rounded-xl border p-8 text-center">
+        <p class="text-lg font-semibold">The first games are on their way.</p>
+        <p class="text-muted-foreground mt-2">Made something with AI? Be one of the first games in the arcade.</p>
+        <a href="/games/submit" class={buttonVariants({ variant: 'default', className: 'mt-4' })}>Submit your game</a>
+      </div>
+    )
+  }
+
+  <section class="mt-14 grid gap-6 md:grid-cols-3">
+    <div class="card">
+      <h3>How games get in</h3>
+      <p>Makers submit a playable link and the AI tools they used. {SITE.name}'s editor plays every submission and approves the ones worth your time.</p>
+    </div>
+    <div class="card">
+      <h3>What we look for</h3>
+      <p>A game you can finish a session of, that runs in a browser or has a free download, and where AI did real work: code, art, audio or the whole build.</p>
+    </div>
+    <div class="card">
+      <h3>Disclosure</h3>
+      <p>This site is run by {SITE.owner}. Games made by our team are labeled, and games made with any tool get the same spot in the arcade. <a class="underline" href="/disclosure">Read more</a></p>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var chips = document.querySelectorAll('[data-chip]');
+      chips.forEach(function (c) {
+        c.addEventListener('click', function () {
+          var id = c.getAttribute('data-chip');
+          chips.forEach(function (o) { o.setAttribute('aria-pressed', String(o === c)); });
+          document.querySelectorAll('[data-game]').forEach(function (g) {
+            g.hidden = Boolean(id) && (' ' + g.getAttribute('data-tools') + ' ').indexOf(' ' + id + ' ') < 0;
+          });
+        });
+      });
+    })();
+  </script>
+</Base>

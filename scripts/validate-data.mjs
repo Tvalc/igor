@@ -1,5 +1,5 @@
 // Cross-file checks the Zod schema can't express. Runs in CI before the build.
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 
@@ -59,8 +59,21 @@ for (const r of parse(readFileSync('src/data/roundups.yaml', 'utf8')) ?? []) {
   for (const n of r.news ?? []) if (n.tool && !tools.has(n.tool)) errors.push(`roundup ${r.id}: news tool "${n.tool}" does not exist`);
 }
 
+// Games may only name tools we list in `tools`; anything else goes in other_tools.
+const GAMES = 'src/content/games';
+let gameCount = 0;
+for (const f of existsSync(GAMES) ? readdirSync(GAMES).filter((f) => f.endsWith('.yaml')) : []) {
+  const slug = f.replace(/\.yaml$/, '');
+  const g = parse(readFileSync(join(GAMES, f), 'utf8'));
+  gameCount++;
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) errors.push(`games/${f}: slug must be lowercase kebab-case`);
+  for (const id of g.tools ?? []) if (!tools.has(id)) errors.push(`games/${f}: unknown tool "${id}" (move it to other_tools)`);
+  if (g.cover?.startsWith('/') && !existsSync(join('public', g.cover))) errors.push(`games/${f}: cover ${g.cover} is missing from public/`);
+  if (g.embed_url?.startsWith('/') && !existsSync(join('public', g.embed_url.replace(/\/$/, '/index.html')))) errors.push(`games/${f}: embed_url ${g.embed_url} is missing from public/`);
+}
+
 if (errors.length) {
   console.error(`Data validation failed (${errors.length}):\n- ${errors.join('\n- ')}`);
   process.exit(1);
 }
-console.log(`Data OK: ${tools.size} tools.`);
+console.log(`Data OK: ${tools.size} tools, ${gameCount} games.`);

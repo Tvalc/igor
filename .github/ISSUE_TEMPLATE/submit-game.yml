@@ -1,0 +1,84 @@
+name: Submit a game made with AI
+description: Suggest a game for the Make AI Games arcade at makeaigames.com/games. Every game is played and approved by hand.
+title: "Game: "
+labels: ["game submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sending a game. The editor plays every submission. Approved games get their own page at makeaigames.com/games with credit and a link back to you.
+        This issue is public, so please don't include an email address or anything private.
+  - type: input
+    id: game_title
+    attributes:
+      label: Game title
+    validations:
+      required: true
+  - type: input
+    id: creator
+    attributes:
+      label: Your name or studio
+      description: How you want to be credited.
+    validations:
+      required: true
+  - type: input
+    id: creator_url
+    attributes:
+      label: Your website or profile (optional)
+      placeholder: https://yourname.itch.io
+  - type: input
+    id: play_url
+    attributes:
+      label: Where people play it
+      description: The public page for the game (itch.io, Makko, Newgrounds, your own site, Steam).
+      placeholder: https://yourname.itch.io/your-game
+    validations:
+      required: true
+  - type: input
+    id: embed_url
+    attributes:
+      label: Embeddable link (optional)
+      description: A URL that runs the game inside an iframe, so it can be played right on our page. For itch.io HTML5 games this is the html-classic.itch.zone link from the embed code.
+  - type: input
+    id: tagline
+    attributes:
+      label: One-line pitch
+      description: Under 140 characters.
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: About the game
+      description: What the player does and why it's fun.
+    validations:
+      required: true
+  - type: textarea
+    id: tools
+    attributes:
+      label: AI tools you used
+      description: One per line or comma-separated. Tools we review are written as "Name (slug)".
+    validations:
+      required: true
+  - type: textarea
+    id: how_made
+    attributes:
+      label: How AI helped make it (optional)
+      description: What each tool did (code, art, music, the whole build), and what you did by hand.
+  - type: input
+    id: genre
+    attributes:
+      label: Genre (optional)
+      placeholder: Platformer, puzzle, roguelike…
+  - type: input
+    id: cover_url
+    attributes:
+      label: Screenshot or cover image URL (optional)
+      description: A direct link to a PNG, JPG or WebP, ideally 16:9.
+  - type: checkboxes
+    id: rights
+    attributes:
+      label: Permission
+      options:
+        - label: I made this game or have the right to submit it, and I'm OK with makeaigames.com embedding and linking to it.
+          required: true

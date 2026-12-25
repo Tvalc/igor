@@ -1,0 +1,146 @@
+---
+import Base from '../../layouts/Base.astro';
+import { activeTools } from '../../lib/lists';
+import { SUBMIT_REPO } from '../../lib/games';
+import { buttonVariants } from '../../components/ui/button';
+import { SITE } from '../../site';
+
+const tools = (await activeTools())
+  .filter((t) => t.data.status !== 'discontinued')
+  .sort((a, b) => a.data.name.localeCompare(b.data.name));
+const input = 'bg-background border-input focus-visible:ring-ring/50 w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-[3px]';
+---
+
+<Base
+  title="Submit a Game Made With AI"
+  description="Made a game with AI tools? Submit it to the Make AI Games arcade. Every game is played by hand, and approved games get their own page with credit and a link back."
+  crumbs={[{ name: 'Games', href: '/games/' }, { name: 'Submit', href: '/games/submit' }]}
+>
+  <h1 class="mt-6 text-3xl font-bold sm:text-5xl">Submit your game</h1>
+  <div class="answer">
+    <p>
+      Made a game with AI? Fill this in and send it. We play every submission, usually within a week. Approved games get a
+      page in the <a class="underline" href="/games/">arcade</a> with your name, a link to you, and the AI tools you used.
+    </p>
+  </div>
+
+  <div class="mt-8 grid gap-10 lg:grid-cols-[1fr_320px]">
+    <form id="submit-game" class="space-y-5" novalidate>
+      <div class="grid gap-5 sm:grid-cols-2">
+        <label class="block space-y-1.5"><span class="text-sm font-medium">Game title *</span><input class={input} name="game_title" required maxlength="80" /></label>
+        <label class="block space-y-1.5"><span class="text-sm font-medium">Your name or studio *</span><input class={input} name="creator" required maxlength="80" /></label>
+      </div>
+      <label class="block space-y-1.5">
+        <span class="text-sm font-medium">Where people play it *</span>
+        <input class={input} name="play_url" type="url" required placeholder="https://yourname.itch.io/your-game" />
+        <span class="text-muted-foreground block text-xs">itch.io, a Makko play link, Newgrounds, your own site or a free download page.</span>
+      </label>
+      <label class="block space-y-1.5">
+        <span class="text-sm font-medium">Embeddable link (optional)</span>
+        <input class={input} name="embed_url" type="url" placeholder="https://html-classic.itch.zone/html/…/index.html" />
+        <span class="text-muted-foreground block text-xs">A URL that runs in an iframe, so people can play on our page. For itch.io, copy the src from the game's embed code.</span>
+      </label>
+      <label class="block space-y-1.5"><span class="text-sm font-medium">One-line pitch *</span><input class={input} name="tagline" required maxlength="140" /></label>
+      <label class="block space-y-1.5"><span class="text-sm font-medium">About the game *</span><textarea class={input} name="description" rows="4" required placeholder="What the player does and why it's fun."></textarea></label>
+
+      <fieldset class="space-y-2">
+        <legend class="text-sm font-medium">AI tools you used *</legend>
+        <input class={input} id="tool-filter" type="search" placeholder="Filter tools…" aria-label="Filter tools" />
+        <div class="bg-card grid max-h-64 gap-1 overflow-y-auto rounded-md border p-2 sm:grid-cols-2">
+          {
+            tools.map((t) => (
+              <label class="hover:bg-accent flex items-center gap-2 rounded px-2 py-1 text-sm" data-tool-name={t.data.name.toLowerCase()}>
+                <input type="checkbox" name="tool" value={`${t.data.name} (${t.id})`} /> {t.data.name}
+              </label>
+            ))
+          }
+        </div>
+        <input class={input} name="other_tools" placeholder="Other AI tools, comma-separated" aria-label="Other AI tools" />
+      </fieldset>
+
+      <label class="block space-y-1.5"><span class="text-sm font-medium">How AI helped make it (optional)</span><textarea class={input} name="how_made" rows="3" placeholder="What each tool did, and what you did by hand."></textarea></label>
+      <div class="grid gap-5 sm:grid-cols-2">
+        <label class="block space-y-1.5"><span class="text-sm font-medium">Genre (optional)</span><input class={input} name="genre" placeholder="Platformer, puzzle…" /></label>
+        <label class="block space-y-1.5"><span class="text-sm font-medium">Your website (optional)</span><input class={input} name="creator_url" type="url" placeholder="https://" /></label>
+      </div>
+      <label class="block space-y-1.5"><span class="text-sm font-medium">Screenshot or cover image URL (optional)</span><input class={input} name="cover_url" type="url" placeholder="https://… .png, .jpg or .webp, ideally 16:9" /></label>
+      <label class="flex items-start gap-2 text-sm"><input type="checkbox" name="rights" required class="mt-1" /> <span>I made this game or have the right to submit it, and I'm OK with {SITE.name} embedding and linking to it. *</span></label>
+
+      <p id="form-error" class="text-destructive hidden text-sm font-medium" role="alert"></p>
+      <div class="flex flex-wrap gap-3">
+        <button type="submit" data-via="github" class={buttonVariants({ variant: 'default' })}>Submit on GitHub</button>
+        <button type="submit" data-via="email" class={buttonVariants({ variant: 'outline' })}>Send by email instead</button>
+      </div>
+      <p class="text-muted-foreground text-xs">
+        GitHub opens a public submission with your answers filled in; press "Create" there to send it. No GitHub account? Email
+        works just as well and opens your mail app.
+      </p>
+    </form>
+
+    <aside class="space-y-4 text-sm">
+      <div class="card">
+        <h3>What gets in</h3>
+        <ul class="text-muted-foreground mt-2 list-disc space-y-1 pl-5">
+          <li>It's fun for at least a few minutes.</li>
+          <li>It runs in a browser or has a free download.</li>
+          <li>AI did real work: code, art, audio or the whole build.</li>
+          <li>No adult content, hate, or someone else's IP.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>What you get</h3>
+        <p class="mt-2">A page for your game, credit, a link to your site, and a mention on the review page of every AI tool you used.</p>
+      </div>
+    </aside>
+  </div>
+
+  <script is:inline define:vars={{ repo: SUBMIT_REPO, contact: SITE.contact }}>
+    (function () {
+      var form = document.getElementById('submit-game');
+      var err = document.getElementById('form-error');
+      var filter = document.getElementById('tool-filter');
+      filter.addEventListener('input', function () {
+        var q = filter.value.trim().toLowerCase();
+        form.querySelectorAll('[data-tool-name]').forEach(function (l) {
+          l.hidden = q && l.dataset.toolName.indexOf(q) < 0 && !l.querySelector('input').checked;
+        });
+      });
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var via = e.submitter && e.submitter.dataset.via;
+        var f = new FormData(form);
+        var v = function (k) { return String(f.get(k) || '').trim(); };
+        var tools = f.getAll('tool').map(String).concat(v('other_tools').split(',').map(function (s) { return s.trim(); }).filter(Boolean));
+        var missing = [];
+        if (!v('game_title')) missing.push('game title');
+        if (!v('creator')) missing.push('your name');
+        if (!/^https?:\/\/\S+\.\S+/.test(v('play_url'))) missing.push('a play link');
+        if (!v('tagline')) missing.push('a one-line pitch');
+        if (!v('description')) missing.push('about the game');
+        if (!tools.length) missing.push('the AI tools you used');
+        if (!f.get('rights')) missing.push('the permission box');
+        if (missing.length) {
+          err.textContent = 'Please add ' + missing.join(', ') + '.';
+          err.classList.remove('hidden');
+          return;
+        }
+        err.classList.add('hidden');
+        var data = {
+          game_title: v('game_title'), creator: v('creator'), creator_url: v('creator_url'), play_url: v('play_url'),
+          embed_url: v('embed_url'), tagline: v('tagline'), description: v('description'), tools: tools.join('\n'),
+          how_made: v('how_made'), genre: v('genre'), cover_url: v('cover_url'),
+        };
+        if (window.posthog) posthog.capture('game_submit_click', { via: via });
+        if (via === 'email') {
+          var labels = { game_title: 'Game title', creator: 'Name or studio', creator_url: 'Website', play_url: 'Play link', embed_url: 'Embed link', tagline: 'Pitch', description: 'About', tools: 'AI tools', how_made: 'How AI helped', genre: 'Genre', cover_url: 'Cover image' };
+          var body = Object.keys(labels).filter(function (k) { return data[k]; }).map(function (k) { return labels[k] + ':\n' + data[k]; }).join('\n\n') + '\n\nI made this game or have the right to submit it, and I\'m OK with it being embedded and linked.';
+          location.href = 'mailto:' + contact + '?subject=' + encodeURIComponent('Game submission: ' + data.game_title) + '&body=' + encodeURIComponent(body);
+          return;
+        }
+        var q = new URLSearchParams({ template: 'submit-game.yml', title: 'Game: ' + data.game_title });
+        Object.keys(data).forEach(function (k) { if (data[k]) q.set(k, data[k]); });
+        window.open('https://github.com/' + repo + '/issues/new?' + q.toString(), '_blank', 'noopener');
+      });
+    })();
+  </script>
+</Base>
