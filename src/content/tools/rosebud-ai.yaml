@@ -31,7 +31,7 @@ pricing:
   model: freemium
   free_tier: 'yes'
   starting_price_usd: 15
-  notes: Free Newbie plan (8,000 credits a week); Indie Dev $15/mo (100k credits); 10x Dev $30/mo (300k, commercial
+  notes: Free Newbie plan (10,000 credits a week in eligible regions); Indie Dev $15/mo (100k credits); 10x Dev $30/mo (300k, commercial
     rights); Pro $50/mo (1M credits, code download); Scale $100/mo (2M credits)
 license:
   commercial_use: paid-plans
@@ -88,7 +88,7 @@ plans:
 - name: Newbie
   price_usd: 0
   period: free
-  includes: 8,000 credits/wk, hosted games, remixing
+  includes: 10,000 credits/wk (eligible regions), hosted games, remixing
 - name: Indie Dev
   price_usd: 15
   period: month
