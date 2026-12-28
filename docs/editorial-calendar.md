@@ -11,8 +11,8 @@ other tool.
 | Week of | Slug | Title (working) | Kind | Target query | Status |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-15 | ai-game-development-2026-year-in-numbers | AI Game Development in 2026: The Year in 10 Numbers | data | ai game development 2026, ai in games statistics | published |
-| 2026-12-22 | ai-game-development-predictions-2027 | 7 Predictions for AI Game Development in 2027 | analysis | ai game development 2027, future of ai in games | in-pr |
-| 2026-12-29 | make-a-game-with-ai-in-a-weekend | How to Make a Game with AI in One Weekend (Beginner Plan) | how-to | make a game with ai, ai game for beginners | planned |
+| 2026-12-22 | ai-game-development-predictions-2027 | 7 Predictions for AI Game Development in 2027 | analysis | ai game development 2027, future of ai in games | published |
+| 2026-12-29 | make-a-game-with-ai-in-a-weekend | How to Make a Game with AI in One Weekend (Beginner Plan) | how-to | make a game with ai, ai game for beginners | in-pr |
 | 2027-01-05 | unity-spark-vs-pillowfort-vs-roblox-build | Unity Spark vs Google Pillowfort vs Roblox Build | analysis | unity spark, google pillowfort, roblox build ai | planned |
 | 2027-01-12 | steam-ai-disclosure-what-players-see | Steam's AI Disclosure: What You Must Declare and What Players See | data | steam ai disclosure, steam ai games | planned |
 | 2027-01-19 | make-a-game-with-ai-for-free | How to Make a Game with AI for $0: The Free Tools That Hold Up | how-to | make a game with ai free, free ai game maker | planned |
